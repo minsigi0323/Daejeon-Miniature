@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#283c3d"><meta name="description" content="108번 버스에 잠깐 앉아, 조금 이상하고 평화로운 대전을 지나갑니다.">
+<meta name="theme-color" content="#344958"><meta name="description" content="겨울의 대전 108번 버스. 창가에서 머물고, 정류장 보도를 걷는 PS1 스타일의 느린 풍경입니다.">
 <title>108 · 느린 대전</title>
 <style>
 :root{color-scheme:dark;--ink:#263c3b;--cream:#f2ecd8;--gold:#ecc16a;--muted:#c9d2c6;--glass:rgba(29,45,44,.88)}
@@ -37,6 +37,11 @@ button,select{font:inherit}button{cursor:pointer;color:inherit}button:focus-visi
 
 #ride-controls #stop-button[aria-pressed=true]{background:#913f30;color:#fff0ca;box-shadow:inset 0 0 0 1px #f3a67366}
 .audio-preview{flex-wrap:wrap}.audio-preview button{min-width:115px}
+.audio-files-status{font-size:13px!important;line-height:1.6!important;color:#547082!important;margin:5px 0 12px}
+.choice small{font-size:14px;line-height:1.5}.choice[data-seat-category=priority]{border-left:5px solid #d2a425}.choice[data-seat-category=pregnancy]{border-left:5px solid #d7809f}
+#walk-panel{position:fixed;left:24px;bottom:124px;z-index:15;display:flex;flex-direction:column;gap:6px;max-width:260px;background:#233b49ed;border:1px solid #dae8ed88;border-radius:4px;padding:13px 16px;color:#f0f5f6;box-shadow:0 3px 14px #152b3b44;pointer-events:none}
+#walk-panel[hidden]{display:none}#walk-panel strong{font-size:16px;font-weight:600}#walk-panel span{font-size:14px}#walk-panel small{font-size:14px;color:#c7dce6}
+@media(max-width:700px){#walk-panel{left:14px;bottom:118px;padding:10px 12px;max-width:235px}#walk-panel strong{font-size:15px}#walk-panel span,#walk-panel small{font-size:14px}}
 
 </style><style>
 #event-notices{position:fixed;left:24px;top:140px;z-index:35;width:min(340px,calc(100vw - 48px));pointer-events:none;color:#ece9d8;font-family:inherit}
@@ -86,7 +91,7 @@ THE SOFTWARE.
 <canvas id="scene" tabindex="0" aria-label="실제 108번 구간을 따라가는 PS1 스타일 대전 풍경"></canvas>
 <div id="film-grain" aria-hidden="true"></div>
 <header id="journey-header">
- <div class="brand"><span class="route-number">108</span><div><h1>느린 대전</h1><p>월평역에서 충남대산학연까지</p></div></div>
+ <div class="brand"><span class="route-number">108</span><div><h1>느린 대전</h1><p>겨울 · 월평역에서 충남대산학연까지</p></div></div>
  <div class="journey-meta"><span class="live-mark" aria-hidden="true"></span><div><span id="next-stop">월평역을 지나는 중</span><small id="journey-time">잠깐 앉아 있어도 괜찮아요</small></div></div>
 </header>
 <button id="route-button" type="button">지금 지나는 길</button>
@@ -97,6 +102,7 @@ THE SOFTWARE.
 <div id="quiet-caption" aria-live="polite"></div>
 <section id="broadcast-caption" aria-label="버스 방송 자막" hidden><span id="broadcast-kind">정류장 안내</span><p id="broadcast-text"></p></section>
 <div id="hint">드래그로 둘러보기 · 좌석을 바꿔 다른 풍경을 만나세요</div>
+<aside id="walk-panel" aria-label="보도 산책 안내" hidden><strong>잠깐 산책 중</strong><span>WASD · 방향키로 걷기</span><small id="walk-distance" aria-live="off">정류장에서 0m</small></aside>
 <nav id="ride-controls" aria-label="버스 탑승 조작">
  <button id="look-window" title="창밖 바라보기"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></svg><span>창밖</span></button>
  <button id="look-front" title="통로 바라보기"><svg viewBox="0 0 24 24"><path d="m8 21 2-18h4l2 18M4 21h16M4 9h4M16 9h4"/></svg><span>통로</span></button>
@@ -109,7 +115,7 @@ THE SOFTWARE.
 <section id="welcome" class="overlay" aria-labelledby="welcome-title">
  <div class="welcome-card"><div class="ticket-top"><span>DAEJEON · SLOW RIDE</span><span>NO. 108</span></div>
  <div class="welcome-number">108<span>번</span></div><h2 id="welcome-title">익숙한 길을,<br>조금 천천히.</h2>
- <p>월평역 · 유림공원 · 다솔아파트 · 충남대산학연<br>실제 길과 건물 배치로 만든 작은 대전입니다.<br>창밖에는 걷는 사람들, 차 안에는 함께 탄 승객들.<br>가끔은 고양이도 함께 탑니다.</p>
+ <p>월평역 · 유림공원 · 다솔아파트 · 충남대산학연<br>잔설이 남은 겨울의 대전을 지나갑니다.<br>정류장에 내려 보도를 천천히 걸어도 좋아요.<br>회색·검정·치즈 고양이가 가끔 함께 탑니다.</p>
  <button id="board-button" class="primary" disabled aria-busy="true">도심을 불러오는 중…</button>
  <button id="board-quiet" class="quiet-board" disabled>조용히 타기</button>
  <div class="ticket-bottom"><span>실제 구간 약 2km · 혼자 타는 시제품</span><span>서두르지 않아도 됩니다</span></div></div>
@@ -207,6 +213,9 @@ THE SOFTWARE.
     const yellow = material('#d2b642');
     const yellowDark = material('#b79a31');
     const fabric = material('#ffffff', fabricTexture);
+    const priorityFabric = material('#ffffff', pixelSurface('#d9bc4e', ['#efd174', '#c7aa42', '#b59b3d'], 150));
+    const pregnancyFabric = material('#ffffff', pixelSurface('#c96d91', ['#df8faa', '#b75f82', '#d87da0'], 150));
+    const pregnancyTrim = material('#c96d91');
     const backShell = material('#969e96', wallTexture);
     const glass = unlit('#8baea5', null, { transparent: true, opacity: .035, depthWrite: false, side: THREE.DoubleSide });
     const lamp = unlit('#e4e3c7');
@@ -241,6 +250,29 @@ THE SOFTWARE.
     }
     function outline(parent, mat, points, radius) {
       for (let i = 1; i < points.length; i++) rod(parent, mat, points[i - 1], points[i], radius);
+    }
+    const seatLabels = { general: '일반석', priority: '교통약자석', pregnancy: '임산부 배려석' };
+    const seatBadgeMaterials = {};
+    for (const category of Object.keys(seatLabels)) {
+      const map = texture(256, 64, (c, w, h) => {
+        c.fillStyle = category === 'pregnancy' ? '#b55078' : category === 'priority' ? '#d0af36' : '#315674';
+        c.fillRect(0, 0, w, h);
+        c.fillStyle = category === 'priority' ? '#26332d' : '#fff5e6';
+        c.font = 'bold 29px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(seatLabels[category], w / 2, h / 2);
+      });
+      seatBadgeMaterials[category] = unlit('#ffffff', map, { side: THREE.DoubleSide });
+    }
+    const seatLayout = [], stanchions = [], stopButtons = [], bellLayout = [], wheelHousings = [];
+    function categoryAt(x, z) {
+      if (x > 0 && z < -1.5) return 'pregnancy';
+      if (x < 0 && z < .5 || x > 0 && z < -1) return 'priority';
+      return 'general';
+    }
+    function categoryPlaque(parent, category, x, y, z, width, height, rotationY) {
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(width, height), seatBadgeMaterials[category]);
+      face.position.set(x, y, z); face.rotation.y = rotationY || 0;
+      parent.add(face); return face;
     }
 
     // A wide, quiet interior. Opaque geometry stops below the windows.
@@ -298,8 +330,10 @@ THE SOFTWARE.
     for (const z of [-3.7, 3.7]) for (const side of [-1, 1]) {
       const tire = new THREE.Mesh(tireGeo, black); tire.position.set(side * 1.22, -.08, z); fixed.add(tire);
       const rim = new THREE.Mesh(rimGeo, metal); rim.position.set(side * 1.245, -.08, z); fixed.add(rim);
-      box(fixed, gray, side * .99, .31, z, .5, .62, 1.17);
-      box(fixed, dark, side * .99, .64, z, .51, .045, 1.18);
+      // The tire crown is at y=.34; its cover must end below the seat cushion.
+      box(fixed, gray, side * .99, .19, z, .5, .38, 1.17);
+      box(fixed, dark, side * .99, .4, z, .51, .045, 1.18);
+      wheelHousings.push({ min: [side * .99 - .255, 0, z - .59], max: [side * .99 + .255, .4225, z + .59] });
     }
 
     // Raised rear deck and its yellow stair edges.
@@ -321,41 +355,55 @@ THE SOFTWARE.
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.7, uv.getY(i) * 1.7);
     uv.needsUpdate = true;
     const seatRows = [-3.02, -2.08, -1.14, -.2, .74, 1.68, 2.62, 3.56, 4.5, 5.43];
-    function seat(x, z, raised, label) {
+    function seat(x, z, raised) {
       const b = raised || 0;
+      const category = categoryAt(x, z);
+      const cover = category === 'priority' ? priorityFabric : category === 'pregnancy' ? pregnancyFabric : fabric;
+      const trim = category === 'priority' ? yellow : category === 'pregnancy' ? pregnancyTrim : silver;
       // Dark plastic frame, textured cushion, gray shell seen from behind.
       box(fixed, dark, x, b + .43, z, .44, .08, .5);
-      box(fixed, fabric, x, b + .505, z - .02, .43, .1, .47);
+      box(fixed, cover, x, b + .505, z - .02, .43, .1, .47);
       const shell = new THREE.Mesh(seatBackGeometry, backShell);
       shell.position.set(x, b + .56, z + .195); shell.rotation.x = -.085; fixed.add(shell);
-      const cushion = new THREE.Mesh(seatBackGeometry, fabric);
+      const cushion = new THREE.Mesh(seatBackGeometry, cover);
       cushion.position.set(x, b + .57, z + .17); cushion.scale.set(.88, .84, .42); cushion.rotation.x = -.085; fixed.add(cushion);
-      box(fixed, yellow, x, b + 1.195, z + .245, .445, .105, .12);
+      box(fixed, trim, x, b + 1.195, z + .245, .445, .105, .12);
       for (const sx of [-.205, .205]) {
-        rod(fixed, blue, [x + sx, b + .48, z + .23], [x + sx, b + 1.12, z + .29], .019);
+        // A chair's own short frame ends at the backrest; it is not a floor-to-ceiling pole.
+        rod(fixed, silver, [x + sx, b + .48, z + .23], [x + sx, b + 1.12, z + .29], .019);
         rod(fixed, dark, [x + sx, b + .65, z + .04], [x + sx, b + .67, z + .26], .019);
       }
       rod(fixed, metal, [x, b + .04, z + .12], [x, b + .42, z + .12], .035);
-      if (label) box(fixed, yellow, x, b + .97, z + .288, .17, .085, .008);
+      categoryPlaque(fixed, category, x, b + .98, z + .297, .32, .09);
+      seatLayout.push({ id: 'seat-' + (x < 0 ? x < -.7 ? 'LW' : 'LA' : x > .7 ? 'RW' : 'RA') + '-' + seatRows.indexOf(z),
+        category, categoryLabel: seatLabels[category], position: [x, b, z],
+        cushionCenter: [x, b + .505, z - .02], cushionSize: [.43, .1, .47],
+        backBounds: { min: [x - .225, b + .56, z + .17], max: [x + .225, b + 1.255, z + .33] } });
     }
     for (let row = 0; row < seatRows.length; row++) {
       const z = seatRows[row], raised = z > 3.8 ? .2 : 0;
-      for (const x of [-.96, -.49]) seat(x, z, raised, row % 3 === 0);
+      for (const x of [-.96, -.49]) seat(x, z, raised);
       // Clear the middle doors and leave room for a front wheelchair bay.
       if (z > 1.4 || (z < -1 && z > -3.5)) {
-        seat(.96, z, raised, row % 3 === 1);
-        if (z > 2) seat(.49, z, raised, row % 3 === 1);
+        seat(.96, z, raised);
+        if (z > 2) seat(.49, z, raised);
       }
     }
     // A horizontal rail defines the wheelchair/standing bay at the center door.
     outline(fixed, blue, [[1.13, .65, -.58], [.48, .65, -.58], [.48, 1.3, -.58], [.86, 1.3, -.58]], .027);
     box(fixed, gray, 1.16, .58, -.24, .12, .77, .61);
-    // Long upper handrails and bent upright stanchions.
+    // Long yellow upper handrails and independent silver floor stanchions.
+    // The former x=+/-0.5124 poles ran through the aisle-side seat cushions.
+    // These feet stand in the longitudinal gaps between chair rows, beside the aisle.
     for (const x of [-.42, .42]) {
-      rod(fixed, blue, [x, 2.22, -4.85], [x, 2.22, 5.55], .025);
-      for (const z of [-4.3, -2.37, -.5, 1.4, 3.35, 5.35]) {
+      rod(fixed, yellow, [x, 2.22, -4.85], [x, 2.22, 5.55], .025);
+      for (const z of [-4.3, -2.55, -.67, 1.21, 3.09, 4.965]) {
         const bottom = z > 3.8 ? .2 : 0;
-        outline(fixed, blue, [[x * 1.22, bottom, z], [x * 1.22, 1.84, z], [x, 2.13, z], [x, 2.22, z]], .026);
+        const floorX = Math.sign(x) * .34;
+        outline(fixed, silver, [[floorX, bottom, z], [floorX, 1.84, z], [x, 2.13, z], [x, 2.22, z]], .022);
+        box(fixed, dark, floorX, bottom + .014, z, .075, .028, .075);
+        rod(fixed, yellow, [floorX, 1.02, z], [floorX, 1.38, z], .026);
+        stanchions.push({ foot: [floorX, bottom, z], shoulder: [floorX, 1.84, z], upper: [x, 2.22, z], radius: .026 });
         box(fixed, dark, x, 2.21, z, .08, .07, .08);
       }
       for (let n = 0; n < 12; n++) {
@@ -414,12 +462,37 @@ THE SOFTWARE.
     extinguisher.position.set(.58, .31, -3.57); fixed.add(extinguisher);
     box(fixed, black, .58, .57, -3.57, .15, .09, .08);
     rod(fixed, black, [.63, .58, -3.57], [.69, .25, -3.57], .015);
-    for (const z of [-2.37, 1.4, 3.35]) {
-      box(fixed, gray, -.49, 1.2, z, .075, .16, .08);
-      box(fixed, red, -.49, 1.2, z - .045, .052, .077, .015);
-      box(fixed, gray, .51, 1.2, z, .075, .16, .08);
-      box(fixed, red, .51, 1.2, z - .045, .052, .077, .015);
+    // Window-side request bells stay separate from the static merged meshes so
+    // the application can raycast the actual red button beside a passenger.
+    const bellGroup = new THREE.Group(); bellGroup.name = 'window-stop-bells'; group.add(bellGroup);
+    const bellGeometry = new THREE.CylinderGeometry(.054, .054, .022, 10).rotateZ(Math.PI / 2);
+    const bellMaterial = unlit('#ed5d43');
+    const bellLabelMap = texture(128, 64, (c, w, h) => {
+      c.fillStyle = '#e7d36c'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#3c3929'; c.font = 'bold 26px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('하차벨', w / 2, h / 2);
+    });
+    const bellLabelMaterial = unlit('#ffffff', bellLabelMap, { side: THREE.DoubleSide });
+    function windowBell(side, z, y, accessible) {
+      box(fixed, yellow, side * 1.169, y, z, .038, .18, .145);
+      const button = new THREE.Mesh(bellGeometry, bellMaterial);
+      button.position.set(side * 1.137, y + .015, z);
+      button.name = 'window-stop-bell-' + stopButtons.length;
+      button.userData = { kind: 'stopBell', label: accessible ? '낮은 하차벨' : '창가 하차벨', accessible: !!accessible, side: side < 0 ? 'left' : 'right' };
+      bellGroup.add(button); stopButtons.push(button);
+      const label = new THREE.Mesh(new THREE.PlaneGeometry(.145, .06), bellLabelMaterial);
+      label.position.set(side * 1.143, y - .075, z); label.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2; fixed.add(label);
+      bellLayout.push({ position: button.position.toArray(), side: button.userData.side, accessible: !!accessible, kind: 'stopBell' });
     }
+    for (const side of [-1, 1]) for (const z of seatRows) {
+      if (side > 0 && !(z > 1.4 || z < -1 && z > -3.5)) continue;
+      const raised = z > 3.8 ? .2 : 0;
+      windowBell(side, z - .12, raised + 1.18, false);
+      if (Math.abs(z + 2.08) < .01 || Math.abs(z + .2) < .01 || Math.abs(z - 3.56) < .01) {
+        categoryPlaque(fixed, categoryAt(side * .96, z), side * 1.145, raised + 1.37, z + .38, .48, .12, side < 0 ? Math.PI / 2 : -Math.PI / 2);
+      }
+    }
+    // The extra low control faces the wheelchair/standing bay opposite the exit.
+    windowBell(-1, .36, .87, true);
     box(fixed, red, -1.14, 1.75, 1.99, .05, .29, .045);
     box(fixed, yellow, -1.14, 1.87, 1.99, .065, .05, .16);
     sign(fixed, 0, 2.09, -4.94, 1.02, .26, (c, w, h) => {
@@ -515,12 +588,12 @@ THE SOFTWARE.
     return {
       group,
       seats: [
-        { id: 'left-rear', label: '왼쪽 뒤 창가', position: [-.94, 1.5, 3.43], yaw: .14, pitch: -.025 },
-        { id: 'left-front', label: '왼쪽 앞 창가', position: [-.94, 1.47, -2.21], yaw: .12, pitch: -.025 },
-        { id: 'right-front', label: '오른쪽 앞 창가', position: [.94, 1.47, -2.21], yaw: -.22, pitch: -.025 },
-        { id: 'left-middle', label: '왼쪽 가운데', position: [-.94, 1.47, 1.55], yaw: .18, pitch: -.025 },
-        { id: 'right-rear', label: '오른쪽 뒤 창가', position: [.94, 1.5, 3.43], yaw: -.3, pitch: -.025 },
-        { id: 'back-row', label: '맨 뒤 창가', position: [-.94, 1.7, 5.3], yaw: .15, pitch: -.025 }
+        { id: 'left-rear', label: '왼쪽 뒤 창가', category: 'general', categoryLabel: seatLabels.general, position: [-.94, 1.5, 3.43], yaw: .14, pitch: -.025 },
+        { id: 'left-front', label: '왼쪽 앞 창가', category: 'priority', categoryLabel: seatLabels.priority, position: [-.94, 1.47, -2.21], yaw: .12, pitch: -.025 },
+        { id: 'right-front', label: '오른쪽 앞 창가', category: 'pregnancy', categoryLabel: seatLabels.pregnancy, position: [.94, 1.47, -2.21], yaw: -.22, pitch: -.025 },
+        { id: 'left-middle', label: '왼쪽 가운데', category: 'general', categoryLabel: seatLabels.general, position: [-.94, 1.47, 1.55], yaw: .18, pitch: -.025 },
+        { id: 'right-rear', label: '오른쪽 뒤 창가', category: 'general', categoryLabel: seatLabels.general, position: [.94, 1.5, 3.43], yaw: -.3, pitch: -.025 },
+        { id: 'back-row', label: '맨 뒤 창가', category: 'general', categoryLabel: seatLabels.general, position: [-.94, 1.7, 5.3], yaw: .15, pitch: -.025 }
       ],
       aisleBounds: { minX: -.25, maxX: .25, minZ: -3.45, maxZ: 5.6 },
       lookTargets: { cat: [0, .32, 1.3], letter: [-1.14, 1.72, 3.08] },
@@ -529,6 +602,9 @@ THE SOFTWARE.
       doorPosition: [1.22, .05, .36],
       frontDoorPosition: [1.22, .05, -4.77],
       cardReaderPositions: { boarding: [.32, 1.48, -4.66], alighting: [.86, 1.48, 1.02] },
+      stopButtons, bellButtons: stopButtons,
+      cabinLayout: { seats: seatLayout, stanchions, bells: bellLayout, wheelHousings, categoryLabels: seatLabels,
+        referenceFile: 'data/cabin-references.json', exact108FleetReplica: false, clearAisleWidth: .605, clearAisleBetweenPoles: .628 },
       bounds: { width: 2.55, length: 12.32, height: 2.58 }
     };
   }
@@ -865,7 +941,8 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
     group.add(geographic);
     const geometries = new Set(), materials = new Set(), textures = new Set();
     const buckets = new Map(), chunks = new Map(), materialCache = new Map();
-    const CHUNK = 120, VISIBLE_RADIUS = 450;
+    const CHUNK = 180, VISIBLE_RADIUS = 520;
+    const winter = options.season !== 'summer';
     const metadata = {
       kind: 'geographic-corridor', coordinateSystem: 'local east/north metres',
       origin: data.origin || null, source: data.sources || [],
@@ -873,7 +950,9 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
       interpretedDetails: ['facade colours and windows', 'unrecorded building heights', 'road widths where absent', 'stop shelter appearance', 'park vegetation', 'lane markings, kerbs, lamps and street furniture inferred from mapped roads', 'crossing dimensions interpreted at mapped crossing nodes'],
       terrain: 'flat; surveyed elevation is not included', chunkMeters: CHUNK,
       lanePosition: 'estimated from the official road centreline and mapped stop curbs', treeCount: 0,
-      laneDashCount: 0, crossingCount: 0, lampCount: 0, streetTreeCount: 0, curbMeters: 0, trafficCount: 0
+      laneDashCount: 0, crossingCount: 0, lampCount: 0, streetTreeCount: 0, curbMeters: 0, trafficCount: 0,
+      season: winter ? 'winter' : 'summer', seasonalScenery: 'Artistic December scenery; not a live weather report',
+      leaflessTreeCount: 0, snowEdgeCount: 0, sidewalkRiseMeters: .20, curbRiseMeters: .22
     };
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const finite = v => Number.isFinite(Number(v));
@@ -914,21 +993,21 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
     function streetTexture(kind) {
       const canvas = document.createElement('canvas'); canvas.width = 128; canvas.height = 128;
       const c = canvas.getContext('2d'), random = seeded(kind);
-      c.fillStyle = kind === 'asphalt' ? '#a7aaac' : '#c1c4c2'; c.fillRect(0, 0, 128, 128);
+      c.fillStyle = kind === 'asphalt' ? '#9da5ab' : '#ded7d0'; c.fillRect(0, 0, 128, 128);
       for (let i = 0; i < 1200; i++) { c.fillStyle = random() > .5 ? 'rgba(20,28,34,.12)' : 'rgba(240,241,233,.10)'; c.fillRect(random() * 128, random() * 128, 1, 1); }
       if (kind === 'sidewalk') {
-        c.fillStyle = '#939b9c'; for (let y = 0; y < 128; y += 32) { c.fillRect(0, y, 128, 1); for (let x = y % 64 ? 16 : 0; x < 128; x += 32) c.fillRect(x, y, 1, 32); }
+        c.fillStyle = '#877e7b'; for (let y = 0; y < 128; y += 32) { c.fillRect(0, y, 128, 3); for (let x = y % 64 ? 16 : 0; x < 128; x += 32) c.fillRect(x, y, 2, 32); }
       }
       const texture = new THREE.CanvasTexture(canvas); texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
       texture.magFilter = THREE.NearestFilter; texture.minFilter = THREE.LinearMipmapLinearFilter; textures.add(texture); return texture;
     }
-    const roadMat = new THREE.MeshLambertMaterial({ color: '#6b706b', map: streetTexture('asphalt') }); materials.add(roadMat);
-    const sidewalkMat = new THREE.MeshLambertMaterial({ color: '#969fa1', map: streetTexture('sidewalk') }); materials.add(sidewalkMat);
+    const roadMat = new THREE.MeshLambertMaterial({ color: '#56616c', map: streetTexture('asphalt') }); materials.add(roadMat);
+    const sidewalkMat = new THREE.MeshLambertMaterial({ color: '#bcada7', map: streetTexture('sidewalk') }); materials.add(sidewalkMat);
     const pathMat = sidewalkMat, whiteMat = mat('#d9dbd3'), yellowMat = mat('#c9aa43');
-    const curbMat = mat('#818b8e'), lampMat = mat('#68777c'), lampHeadMat = mat('#d2d9d3', { emissive: '#a5b4ad', emissiveIntensity: .12 });
-    const roofMat = mat('#999e95'), waterMat = mat('#789b9a'), parkMat = mat('#7f956d');
-    const railMat = mat('#8b938b'), trunkMat = mat('#756e59');
-    const foliage = ['#637b52', '#748c5f', '#839669', '#596f4e'].map(color => mat(color));
+    const curbMat = mat('#c8cdcf'), lampMat = mat('#68777c'), lampHeadMat = mat('#d2d9d3', { emissive: '#a5b4ad', emissiveIntensity: .12 });
+    const snowMat = mat('#dce3e5'), roofMat = mat(winter ? '#d6dcdb' : '#999e95'), waterMat = mat('#718d99'), parkMat = mat(winter ? '#b5b3a4' : '#7f956d');
+    const railMat = mat('#8b938b'), trunkMat = mat(winter ? '#655f5b' : '#756e59');
+    const foliage = (winter ? ['#65736b', '#6d7c70', '#778379', '#596c62'] : ['#637b52', '#748c5f', '#839669', '#596f4e']).map(color => mat(color));
     const unitBox = new THREE.BoxGeometry(1, 1, 1), unitCylinder = new THREE.CylinderGeometry(1, 1, 1, 5);
     const crownGeometry = new THREE.IcosahedronGeometry(1, 0);
     geometries.add(unitBox); geometries.add(unitCylinder); geometries.add(crownGeometry);
@@ -954,10 +1033,22 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
       const random = seeded(seed), trunk = new THREE.Mesh(unitCylinder, trunkMat);
       trunk.position.set(x, scale * 1.35, z); trunk.scale.set(scale * .14, scale * 2.7, scale * .14); trunk.updateMatrix();
       addGeometry(unitCylinder.clone().applyMatrix4(trunk.matrix), trunkMat, x, z);
-      const crown = new THREE.Mesh(crownGeometry, foliage[Math.floor(random() * foliage.length)]);
-      crown.position.set(x, scale * 3.2, z); crown.scale.set(scale * 1.6, scale * 1.8, scale * 1.4);
-      crown.rotation.y = random() * Math.PI; crown.updateMatrix();
-      addGeometry(crownGeometry.clone().applyMatrix4(crown.matrix), crown.material, x, z);
+      if (winter && hash(seed) % 7 !== 0) {
+        metadata.leaflessTreeCount++;
+        for (let i = 0; i < 2; i++) {
+          const yaw = random() * Math.PI * 2, reach = scale * (.7 + random() * .4);
+          const branch = new THREE.Mesh(unitBox, trunkMat);
+          branch.position.set(x + Math.cos(yaw) * reach * .4, scale * (2.4 + i * .43), z + Math.sin(yaw) * reach * .4);
+          branch.scale.set(scale * .10, reach * 1.7, scale * .10); branch.rotation.set(.45 + i * .12, yaw, .5); branch.updateMatrix();
+          addGeometry(unitBox.clone().applyMatrix4(branch.matrix), trunkMat, x, z);
+        }
+        if (hash(seed) % 3 === 0) box(snowMat, x, .025, z, scale * .9, .045, scale * .75, random());
+      } else {
+        const crown = new THREE.Mesh(crownGeometry, foliage[Math.floor(random() * foliage.length)]);
+        crown.position.set(x, scale * 3.2, z); crown.scale.set(scale * 1.6, scale * 1.8, scale * 1.4);
+        crown.rotation.y = random() * Math.PI; crown.updateMatrix();
+        addGeometry(crownGeometry.clone().applyMatrix4(crown.matrix), crown.material, x, z);
+      }
     }
     function shapeFromRings(rings) {
       if (!rings.length) return null;
@@ -1043,7 +1134,7 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
     for (const road of features.roads || []) allPoints.push(...featurePoints(road));
     for (const b of features.buildings || []) for (const ring of featureRings(b)) allPoints.push(...ring);
     const extents = allPoints.reduce((a, p) => ({ minX: Math.min(a.minX, p.x), maxX: Math.max(a.maxX, p.x), minZ: Math.min(a.minZ, p.z), maxZ: Math.max(a.maxZ, p.z) }), { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(extents.maxX - extents.minX + 900, extents.maxZ - extents.minZ + 900), mat('#858b88'));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(extents.maxX - extents.minX + 900, extents.maxZ - extents.minZ + 900), mat(winter ? '#aaaead' : '#858b88'));
     ground.rotation.x = -Math.PI / 2; ground.position.set((extents.minX + extents.maxX) / 2, -.32, (extents.minZ + extents.maxZ) / 2);
     geographic.add(ground); geometries.add(ground.geometry);
 
@@ -1086,7 +1177,7 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
       const kind = area.kind || tags.kind;
       const isWater = kind === 'water' || tags.natural === 'water' || tags.waterway === 'riverbank' || !!tags.water;
       const urban = ['residential', 'commercial', 'retail', 'industrial', 'railway', 'religious', 'farmyard'].includes(tags.landuse) || kind === 'urban';
-      const material = isWater ? waterMat : urban ? mat('#8d9290') : kind === 'farmland' || tags.landuse === 'farmland' ? mat('#9a9b7b') : kind === 'pitch' || tags.leisure === 'pitch' ? mat('#7c9281') : kind === 'park' || tags.leisure === 'park' ? parkMat : mat('#8a9c77');
+      const material = isWater ? waterMat : urban ? mat('#9b9e9e') : kind === 'farmland' || tags.landuse === 'farmland' ? mat(winter ? '#c2bca5' : '#9a9b7b') : kind === 'pitch' || tags.leisure === 'pitch' ? mat(winter ? '#b4b8b1' : '#7c9281') : kind === 'park' || tags.leisure === 'park' ? parkMat : mat(winter ? '#b7b9ae' : '#8a9c77');
       surface(rings, material, isWater ? -.22 : -.18); metadata.areaCount++;
       if (!isWater && (kind === 'park' || tags.leisure === 'park' || tags.landuse === 'forest' || tags.natural === 'wood')) {
         const ring = rings[0], random = seeded(area.id || ring[0].x);
@@ -1128,9 +1219,12 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
             for (const side of [-1, 1]) {
               strip([a, b], .11, whiteMat, y + .014, side * (width / 2 - .18));
               if (!bridge && tags.sidewalk !== 'no') {
-                strip([a, b], 1.8, sidewalkMat, y + .11, side * (width / 2 + .94));
+                strip([a, b], 2.4, sidewalkMat, y + .20, side * (width / 2 + 1.28));
                 const middleX = (a.x + b.x) / 2 + middle.nx * side * (width / 2 + .05), middleZ = (a.z + b.z) / 2 + middle.nz * side * (width / 2 + .05);
-                box(curbMat, middleX, y + .055, middleZ, .15, .13, Math.hypot(b.x - a.x, b.z - a.z) + .04, middle.yaw);
+                box(curbMat, middleX, y + .10, middleZ, .24, .22, Math.hypot(b.x - a.x, b.z - a.z) + .04, middle.yaw);
+                if (winter && hash(road.id + ':' + at + ':' + side) % 3 === 0) {
+                  strip([a, b], .34, snowMat, y + .225, side * (width / 2 + 2.34)); metadata.snowEdgeCount++;
+                }
                 metadata.curbMeters += Math.hypot(b.x - a.x, b.z - a.z);
               }
             }
@@ -1579,12 +1673,19 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
         if (alternatives.length) { selected = alternatives[0]; center = { x: selected.x, z: selected.z }; source = 'mapped-path'; }
       }
       const local = toBus(center);
+      let yaw = 0;
+      if (selected) {
+        const segment = selected.segment, dx = segment.b.x - segment.a.x, dz = segment.b.z - segment.a.z;
+        const c = Math.cos(pose.yaw), s = Math.sin(pose.yaw); let localX = c * dx - s * dz, localZ = s * dx + c * dz;
+        if (localZ > 0) { localX = -localX; localZ = -localZ; }
+        if (Math.hypot(localX, localZ) > .01) yaw = Math.atan2(-localX, -localZ);
+      }
       // The public API uses a compact safe patch. constrainWalk follows a mapped
       // footway when present and rejects footprints before accepting a step.
       const breadth = source === 'mapped-path' ? 36 : 1.1;
-      return { minX: local.x - breadth, maxX: local.x + breadth, minZ: local.z - 36, maxZ: local.z + 36, spawn: [local.x, 1.42, local.z], source, center, selected };
+      return { minX: local.x - breadth, maxX: local.x + breadth, minZ: local.z - 36, maxZ: local.z + 36, spawn: [local.x, 1.42, local.z], source, center, selected, yaw };
     }
-    function getWalkArea() { walkArea = nearestWalkArea(); return { minX: walkArea.minX, maxX: walkArea.maxX, minZ: walkArea.minZ, maxZ: walkArea.maxZ, spawn: walkArea.spawn.slice(), source: walkArea.source }; }
+    function getWalkArea() { walkArea = nearestWalkArea(); return { minX: walkArea.minX, maxX: walkArea.maxX, minZ: walkArea.minZ, maxZ: walkArea.maxZ, spawn: walkArea.spawn.slice(), source: walkArea.source, yaw: walkArea.yaw }; }
     function constrainWalk(x, z) {
       if (!walkArea) walkArea = nearestWalkArea();
       let proposed = toGeographic({ x, z });
@@ -1864,9 +1965,9 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
     }
     const vehicleMaterial = new THREE.MeshLambertMaterial({ vertexColors: true }); materials.add(vehicleMaterial);
     const specifications = [
-      { type: 'sedan', count: 22, width: 1.80, length: 4.25 }, { type: 'suv', count: 10, width: 1.89, length: 4.65 },
-      { type: 'taxi', count: 8, width: 1.80, length: 4.25 }, { type: 'delivery', count: 8, width: 1.92, length: 5.0 },
-      { type: 'bus', color: '#276da9', count: 4, width: 2.55, length: 11.7 }, { type: 'bus', color: '#5d9565', count: 4, width: 2.55, length: 11.7 }
+      { type: 'sedan', count: 40, width: 1.80, length: 4.25 }, { type: 'suv', count: 18, width: 1.89, length: 4.65 },
+      { type: 'taxi', count: 10, width: 1.80, length: 4.25 }, { type: 'delivery', count: 12, width: 1.92, length: 5.0 },
+      { type: 'bus', color: '#276da9', count: 6, width: 2.55, length: 11.7 }, { type: 'bus', color: '#5d9565', count: 6, width: 2.55, length: 11.7 }
     ];
     const batches = [], actors = [], initialPlayer = samplePlayer(0), playerTrackPositions = new Map(tracks.map(track => [track.id, track.project(initialPlayer)]));
     const palette = ['#dce0da', '#a8b5b9', '#71888e', '#67727d', '#8c847b', '#c9c7b9'];
@@ -1875,12 +1976,12 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
       const mesh = new THREE.InstancedMesh(vehicleGeometry(spec.type, spec.color), vehicleMaterial, spec.count); mesh.name = 'city traffic ' + spec.type + (spec.color || ''); mesh.frustumCulled = false; group.add(mesh); batches.push(mesh);
       for (let index = 0; index < spec.count; index++) {
         const isBus = spec.type === 'bus', ordinal = isBus ? busSerial++ : carSerial++;
-        const trackId = isBus ? ordinal < 4 ? 'opposite' : ordinal < 6 ? 'adjacent' : 'following' : ordinal % 4 < 2 ? 'opposite' : ordinal % 4 === 2 ? 'adjacent' : 'following';
+        const trackId = isBus ? ordinal < 4 ? 'opposite' : ordinal < 6 ? 'adjacent' : ordinal < 8 ? 'following' : ordinal < 10 ? 'opposite' : ordinal === 10 ? 'adjacent' : 'following' : ordinal % 4 < 2 ? 'opposite' : ordinal % 4 === 2 ? 'adjacent' : 'following';
         const track = byTrack.get(trackId) || tracks[0], anchor = playerTrackPositions.get(track.id);
         let offset;
-        if (isBus) offset = track.kind === 'opposite' ? -155 - ordinal * 470 : ordinal % 2 ? 150 : -150;
-        else if (track.kind === 'opposite') offset = -45 - Math.floor(ordinal / 4) * 82 - (ordinal % 2) * 38;
-        else offset = ordinal % 8 < 4 ? 35 + Math.floor(ordinal / 8) * 205 : -45 - Math.floor(ordinal / 8) * 205;
+        if (isBus) offset = track.kind === 'opposite' ? -155 - ordinal * 220 : ordinal % 2 ? 165 + Math.floor(ordinal / 4) * 100 : -165 - Math.floor(ordinal / 4) * 100;
+        else if (track.kind === 'opposite') offset = -38 - Math.floor(ordinal / 4) * 58 - (ordinal % 2) * 27;
+        else offset = ordinal % 8 < 4 ? 30 + Math.floor(ordinal / 8) * 115 : -38 - Math.floor(ordinal / 8) * 115;
         const pacing = isBus && ordinal === 4;
         if (pacing) offset = 2;
         const distance = mod(anchor + offset, track.length);
@@ -1949,7 +2050,7 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
             maximum = Math.min(maximum, Math.max(0, gap - 5)); desired = Math.min(desired, Math.max(0, (gap - 10) * .65));
           }
           const playerStation = playerStations.get(actor.track.id);
-          if (actor.track.kind !== 'opposite' && playerStation.at > actor.distance && playerStation.at - actor.distance < 100 && playerStation.lateralDistance < (actor.width + 2.55) / 2 + .35) {
+          if (actor.track.kind !== 'opposite' && playerStation.at > actor.distance && playerStation.at - actor.distance < 100 && playerStation.lateralDistance < (actor.width + 2.55) / 2 + .75) {
             // Arc distance remains valid through a turn while a tangent-only
             // front/behind test briefly points outside the bending lane.
             const gap = playerStation.at - actor.distance - (actor.length + 12.2) / 2;
@@ -1957,7 +2058,7 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
           }
           const dx = player.x - actor.pose.x, dz = player.z - actor.pose.z;
           const forward = -dx * Math.sin(actor.pose.yaw) - dz * Math.cos(actor.pose.yaw), lateral = dx * Math.cos(actor.pose.yaw) - dz * Math.sin(actor.pose.yaw);
-          if (forward > 0 && Math.abs(lateral) < (actor.width + 2.55) / 2 + .3 && Math.cos(actor.pose.yaw - player.yaw) > .6) {
+          if (forward > 0 && Math.abs(lateral) < (actor.width + 2.55) / 2 + .75 && Math.cos(actor.pose.yaw - player.yaw) > .6) {
             const gap = forward - (actor.length + 12.2) / 2;
             maximum = Math.min(maximum, Math.max(0, gap - 5)); desired = Math.min(desired, Math.max(0, (gap - 10) * .65));
           }
@@ -2022,7 +2123,7 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const toXZ = point => ({ x: Number(point[0]), z: -Number(point[1]) });
     const tagsOf = feature => Object.assign({}, feature.properties || {}, feature.tags || {});
-    const metadata = { kind: 'simulated-road-maintenance', simulated: true, liveConstructionData: false, sourceBasis: 'Paved-road placement inferred from mapped road widths; not a survey or current work notice.', zoneCount: 0, workerCount: 0, coneCount: 0, triangleCount: 0, siteExclusions: ['building footprints', 'water', 'parks', 'bridges', 'stops', 'the player bus swept path'], cullRadiusMeters: 370 };
+    const metadata = { kind: 'simulated-road-maintenance', simulated: true, liveConstructionData: false, sourceBasis: 'Mapped road and sidewalk paving; not a survey or current work notice.', zoneCount: 0, roadZoneCount: 0, sidewalkZoneCount: 0, workerCount: 0, coneCount: 0, triangleCount: 0, siteExclusions: ['building footprints', 'water', 'unmapped park ground', 'bridges', 'stops', 'the player bus swept path'], cullRadiusMeters: 420 };
     let elapsed = 0, disposed = false;
     function material(color, extra) { const value = new THREE.MeshLambertMaterial(Object.assign({ color }, extra || {})); materials.add(value); return value; }
     const asphalt = material('#3e484d'), cutEdge = material('#71756e'), orange = material('#d78a41'), white = material('#dedfd2'), metal = material('#6e7c80'), black = material('#29333a'), glass = material('#577d89');
@@ -2045,9 +2146,13 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
       const x = a.x + dx * t, z = a.z + dz * t;
       return { x, z, distance: Math.hypot(point.x - x, point.z - z) };
     }
-    const roads = [], bridgeSegments = [], excludedPolygons = [];
+    const roads = [], bridgeSegments = [], excludedPolygons = [], hardExcludedPolygons = [], walkways = [];
     for (const feature of data.features.roads || []) {
       const tags = tagsOf(feature);
+      if (['footway','path','pedestrian'].includes(tags.highway) && tags.tunnel !== 'yes' && Number(tags.layer || 0) >= 0) {
+        const points = (feature.points || []).map(toXZ), width = parseFloat(feature.width || tags.renderWidth || tags.width) || 2;
+        for (let i = 1; i < points.length; i++) if (Math.hypot(points[i].x - points[i-1].x, points[i].z - points[i-1].z) >= 5) walkways.push({a:points[i-1],b:points[i],width,id:feature.id});
+      }
       if (!tags.highway || ['footway','path','cycleway','steps','pedestrian','track','service'].includes(tags.highway)) continue;
       const width = parseFloat(feature.width || tags.renderWidth || tags.width) || Math.max(3.25, (parseFloat(tags.lanes) || 2) * 3.25);
       const points = (feature.points || []).map(toXZ);
@@ -2062,7 +2167,10 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
     for (const feature of (data.features.buildings || []).concat(data.features.areas || [])) {
       const tags = tagsOf(feature);
       const excluded = feature.rings && ((data.features.buildings || []).includes(feature) || feature.kind === 'park' || feature.kind === 'water' || tags.leisure === 'park' || tags.natural === 'water' || tags.landuse === 'forest');
-      if (excluded) excludedPolygons.push(feature.rings.map(ring => ring.map(toXZ)));
+      if (excluded) {
+        const rings=feature.rings.map(ring => ring.map(toXZ));excludedPolygons.push(rings);
+        if ((data.features.buildings || []).includes(feature) || feature.kind === 'water' || tags.natural === 'water') hardExcludedPolygons.push(rings);
+      }
     }
     const stops = data.route.stops || [], routeLength = Number(data.route.length) || 2084;
     function rectangle(center, yaw, halfWidth, halfLength) {
@@ -2112,14 +2220,15 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
     function signMaterial(text) {
       const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
       const c=canvas.getContext('2d');c.fillStyle='#e1c58e';c.fillRect(0,0,256,256);c.fillStyle='#333e42';c.fillRect(7,7,242,242);c.fillStyle='#dd9551';c.fillRect(15,15,226,226);
-      c.fillStyle='#283339';c.textAlign='center';c.font='bold 37px sans-serif';c.fillText('도로 보수중',128,66);c.font='bold 73px sans-serif';c.fillText(text,128,160);c.font='23px sans-serif';c.fillText('천천히 지나가요',128,217);
+      c.fillStyle='#283339';c.textAlign='center';c.font='bold 37px sans-serif';c.fillText(text==='보도'?'보도 정비중':'도로 보수중',128,66);c.font='bold 73px sans-serif';c.fillText(text,128,160);c.font='23px sans-serif';c.fillText('천천히 지나가요',128,217);
       const texture=new THREE.CanvasTexture(canvas);texture.magFilter=THREE.NearestFilter;texture.minFilter=THREE.LinearFilter;texture.generateMipmaps=false;textures.add(texture);
       const mat=material('#ffffff',{map:texture,side:THREE.DoubleSide});return mat;
     }
-    const caution=signMaterial('서행');
+    const caution=signMaterial('서행'),footwayCaution=signMaterial('보도'),beacon=material('#ffbf45',{emissive:'#f6a824',emissiveIntensity:.42});
     const stripeCanvas=document.createElement('canvas');stripeCanvas.width=128;stripeCanvas.height=64;const stripePaint=stripeCanvas.getContext('2d');stripePaint.fillStyle='#e3e0ca';stripePaint.fillRect(0,0,128,64);stripePaint.fillStyle='#d8853e';for(let x=-64;x<192;x+=64){stripePaint.beginPath();stripePaint.moveTo(x,64);stripePaint.lineTo(x+42,0);stripePaint.lineTo(x+74,0);stripePaint.lineTo(x+32,64);stripePaint.closePath();stripePaint.fill();}
     const stripeTexture=new THREE.CanvasTexture(stripeCanvas);stripeTexture.wrapS=stripeTexture.wrapT=THREE.RepeatWrapping;stripeTexture.repeat.set(1,1);stripeTexture.magFilter=THREE.NearestFilter;textures.add(stripeTexture);const stripe=material('#ffffff',{map:stripeTexture});
-    function cone(parent,x,z) {box(parent,black,x,-.035,z,.36,.07,.36);add(new THREE.ConeGeometry(.18,.55,6),orange,parent,x,.265,z);add(new THREE.CylinderGeometry(.073,.12,.14,6),white,parent,x,.31,z);metadata.coneCount++;}
+    function cone(parent,x,z) {box(parent,black,x,-.035,z,.36,.07,.36);add(new THREE.ConeGeometry(.18,.76,6),orange,parent,x,.37,z);add(new THREE.CylinderGeometry(.073,.12,.18,6),white,parent,x,.44,z);metadata.coneCount++;}
+    function smallCone(parent,x,z) {box(parent,black,x,.025,z,.20,.05,.20);add(new THREE.ConeGeometry(.10,.35,5),orange,parent,x,.22,z);add(new THREE.CylinderGeometry(.04,.065,.09,5),white,parent,x,.25,z);metadata.coneCount++;}
     function worker(parent,x,z,seed) {
       const person=new THREE.Group();person.position.set(x,-.07,z);parent.add(person);
       box(person,vest,0,1.0,0,.35,.42,.22);box(person,white,0,1.04,-.118,.35,.045,.012);
@@ -2131,6 +2240,7 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
     }
     function excavator(parent,fixed,x,z) {
       const machine=new THREE.Group();machine.position.set(x,-.07,z);machine.rotation.y=-.28;parent.add(machine);
+      machine.scale.y=1.18;
       const chassis=new THREE.Group();machine.add(chassis);
       for(const side of [-1,1])box(chassis,black,side*.49,.23,0,.30,.38,2.05);
       box(chassis,orange,0,.57,.20,1.18,.40,1.37);box(chassis,metal,0,.82,.08,.80,.13,1.20);
@@ -2154,15 +2264,54 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
       box(fixed,cutEdge,0,-.078,0,2.85,.035,23.0);box(fixed,asphalt,0,-.055,0,2.62,.025,22.7);
       for(const side of [-1,1])for(let at=-12;at<=12;at+=3.0)cone(fixed,side*1.48,at);
       const nearSide=site.lateral<0?1:-1;
-      for(let at=-8;at<=8;at+=4){for(const end of [-1,1])box(fixed,metal,nearSide*1.47,.45,at+end*1.37,.055,1.02,.055);box(fixed,stripe,nearSide*1.47,.69,at,.12,.35,2.76);}
-      for(const side of [-1,1])box(fixed,metal,side*.43,.57,16,.06,1.3,.06);
-      box(fixed,black,0,1.25,16,1.16,1.16,.08);const sign=add(new THREE.PlaneGeometry(1.10,1.10),caution,fixed,0,1.25,16.045);
+      for(let at=-8;at<=8;at+=4){for(const end of [-1,1])box(fixed,metal,nearSide*1.47,.60,at+end*1.37,.055,1.35,.055);box(fixed,stripe,nearSide*1.47,1.10,at,.12,.35,2.76);}
+      for(const side of [-1,1])box(fixed,metal,side*.43,.85,16,.06,1.9,.06);
+      box(fixed,black,0,1.80,16,1.28,1.28,.08);add(new THREE.PlaneGeometry(1.22,1.22),caution,fixed,0,1.80,16.045);
+      for(const at of [-11,11]){box(fixed,metal,nearSide*1.45,.90,at,.07,1.9,.07);add(new THREE.SphereGeometry(.13,6,4),beacon,fixed,nearSide*1.45,1.93,at);}
       const gravel=add(new THREE.ConeGeometry(.72,.35,7),soil,fixed,.30,.10,-7.5);gravel.scale.z=1.25;
       excavator(patch,fixed,-.15,1.6);worker(patch,.50,-4.4,zones.length+1);worker(patch,-.58,6.0,zones.length+3);
       mergeStatic(fixed);
       const xs=site.rect.corners.map(p=>p.x),zs=site.rect.corners.map(p=>p.z);
-      zones.push({id:'roadworks-'+(zones.length+1),distance:site.distance,start:Math.max(0,site.distance-28),end:Math.min(routeLength,site.distance+27),center:{x:site.center.x,z:site.center.z},bounds:{minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)},radius:Math.hypot(1.74,18),speedLimit:4.5,simulated:true,playerLaneObstructed:false,yaw:site.yaw,lateralOffset:site.lateral,busClearanceMeters:site.busClearanceMeters,minimumMappedRoadMarginMeters:site.minimumRoadMarginMeters,group:patch});
+      zones.push({id:'roadworks-'+(zones.length+1),kind:'road-maintenance',surface:'road',distance:site.distance,start:Math.max(0,site.distance-28),end:Math.min(routeLength,site.distance+27),center:{x:site.center.x,z:site.center.z},bounds:{minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)},radius:Math.hypot(1.74,18),speedLimit:4.5,simulated:true,playerLaneObstructed:false,yaw:site.yaw,lateralOffset:site.lateral,busClearanceMeters:site.busClearanceMeters,minimumMappedRoadMarginMeters:site.minimumRoadMarginMeters,group:patch});
     }
+    metadata.roadZoneCount=zones.length;
+    // A narrow maintenance bay occupies only the far edge of a mapped sidewalk.
+    // Unlike inventing a closed right-hand road lane, this retains the bus path
+    // and at least 1.2m of the original 2m pedestrian path beside the bay.
+    function chooseSidewalkSite() {
+      for(const at of [105,110,115,125,135]) {
+        if(stops.some(stop=>Math.abs(stop.distance-at)<58))continue;
+        const pose=sampleRoute(at);
+        for(const segment of walkways) {
+          if(segment.width<1.9)continue;
+          const near=closest(pose,segment.a,segment.b);if(near.distance>9)continue;
+          const length=Math.hypot(segment.b.x-segment.a.x,segment.b.z-segment.a.z),dx=(segment.b.x-segment.a.x)/length,dz=(segment.b.z-segment.a.z)/length;
+          let yaw=Math.atan2(-dx,-dz);if(Math.cos(yaw-pose.yaw)<0)yaw+=Math.PI;
+          if(Math.abs(Math.sin(yaw-pose.yaw))>.22)continue;
+          const center={x:near.x+Math.cos(yaw)*.55,z:near.z-Math.sin(yaw)*.55},rect=rectangle(center,yaw,.32,4.5),lateral=(center.x-pose.x)*Math.cos(pose.yaw)-(center.z-pose.z)*Math.sin(pose.yaw);
+          if(lateral<3||lateral>10)continue;
+          if(![-4.5,-2.25,0,2.25,4.5].every(z=>[-.32,0,.32].every(x=>closest(rect.local(x,z),segment.a,segment.b).distance<segment.width/2-.06)))continue;
+          if(hardExcludedPolygons.some(rings=>polygonOverlap(rect,rings)))continue;
+          let clearance=Infinity;for(let d=at-13;d<=at+13;d+=1){const bus=sampleRoute(d),x=(bus.x-center.x)*rect.right.x+(bus.z-center.z)*rect.right.z,z=-((bus.x-center.x)*rect.forward.x+(bus.z-center.z)*rect.forward.z);clearance=Math.min(clearance,Math.hypot(Math.max(0,Math.abs(x)-.32),Math.max(0,Math.abs(z)-4.5))-1.275);}
+          if(clearance<1.3)continue;
+          return{at,center,rect,yaw,lateral,clearance,segment};
+        }
+      }return null;
+    }
+    const sidewalkSite=chooseSidewalkSite();
+    if(sidewalkSite){
+      const site=sidewalkSite,patch=new THREE.Group();patch.name='가상 보도 정비';patch.position.set(site.center.x,0,site.center.z);patch.rotation.y=site.yaw;group.add(patch);const fixed=new THREE.Group();patch.add(fixed);
+      box(fixed,cutEdge,0,.025,0,.59,.04,6.5);box(fixed,soil,0,.05,0,.40,.04,5.4);
+      for(const x of [-.21,.21])for(const z of [-4,-2,0,2,4])smallCone(fixed,x,z);
+      box(fixed,metal,0,.95,4.1,.06,1.9,.06);box(fixed,black,0,1.72,4.1,.59,1.0,.06);add(new THREE.PlaneGeometry(.55,.96),footwayCaution,fixed,0,1.72,4.135);add(new THREE.SphereGeometry(.10,6,4),beacon,fixed,0,2.30,4.1);
+      box(fixed,orange,0,.34,-1.2,.38,.54,.65);box(fixed,black,0,.08,-1.2,.46,.10,.80);box(fixed,metal,0,.87,-1.25,.045,.72,.045);
+      const gravel=add(new THREE.ConeGeometry(.22,.26,5),soil,fixed,0,.18,2.1);gravel.scale.z=2.6;
+      worker(patch,0,1.0,31);mergeStatic(fixed);
+      const xs=site.rect.corners.map(p=>p.x),zs=site.rect.corners.map(p=>p.z);
+      zones.push({id:'sidewalk-works-1',kind:'sidewalk-maintenance',surface:'mapped-sidewalk',mappedWalkwayId:site.segment.id,distance:site.at,start:site.at-13,end:site.at+13,center:{...site.center},bounds:{minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)},radius:5,speedLimit:4.5,simulated:true,playerLaneObstructed:false,yaw:site.yaw,lateralOffset:site.lateral,busClearanceMeters:site.clearance,pedestrianClearanceMeters:site.segment.width/2+.55-.32,group:patch});
+      metadata.sidewalkZoneCount=1;
+    }
+    zones.sort((a,b)=>a.distance-b.distance);group.children.sort((a,b)=>zones.findIndex(z=>z.group===a)-zones.findIndex(z=>z.group===b));
     metadata.zoneCount=zones.length;
     group.traverse(object=>{if(object.isMesh){const p=object.geometry.getAttribute('position');metadata.triangleCount+=(object.geometry.index?object.geometry.index.count:p.count)/3;}});
     function getZones(){return zones.map(zone=>{const {group,...publicZone}=zone;return Object.assign({},publicZone,{center:Object.assign({},publicZone.center),bounds:Object.assign({},publicZone.bounds)});});}
@@ -2185,8 +2334,8 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
     const group = new THREE.Group(); group.name = '도시의 상가와 건물 · 해석 보완';
     const resources = { geometry: new Set(), materials: new Set(), textures: new Set() };
     const chunks = new Map(), batches = new Map(), descriptors = [], frontages = [];
-    const CHUNK=240;
-    const metadata = { actualFrontageCount: 0, supplementalBuildingCount: 0, rooftopDetails: 0, source: 'Mapped urban land-use boundaries and original footprints', interpreted: true, note: 'Infill volumes, shop labels, entrance appearances and roof equipment are artistic interpretation; no real business or current opening information is asserted.' };
+    const CHUNK=360;
+    const metadata = { actualFrontageCount: 0, supplementalBuildingCount: 0, rooftopDetails: 0, winterRoofDetails: 0, source: 'Mapped urban land-use boundaries and original footprints', interpreted: true, note: 'Infill volumes, shop labels, entrance appearances, light roof snow and roof equipment are artistic interpretation; no real business, live weather or current opening information is asserted.' };
     const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
     const tags = f => f.tags || f.properties || {};
     const toXZ = p => ({x:p[0],z:-p[1]});
@@ -2232,7 +2381,7 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
     const palettes=[['#b8b3a4','#425b68'],['#d1b6a1','#647986'],['#a5afb0','#43555a'],['#c6c3b4','#718582'],['#b4a3a1','#526571'],['#d0c7b0','#4c6571']];
     function texture(width,height,draw){const c=document.createElement('canvas');c.width=width;c.height=height;draw(c.getContext('2d'),width,height);const map=new THREE.CanvasTexture(c);map.magFilter=THREE.NearestFilter;map.minFilter=THREE.LinearMipmapLinearFilter;resources.textures.add(map);return map;}
     function material(color,extra){const m=new THREE.MeshLambertMaterial(Object.assign({color},extra));resources.materials.add(m);return m;}
-    const roofMat=material('#8c9391'),concrete=material('#92958e'),glassMat=material('#526d74'),trimMat=material('#e0d9c5'),darkMat=material('#33474d');
+    const roofMat=material('#d4dbdc'),concrete=material('#92958e'),glassMat=material('#526d74'),trimMat=material('#e0d9c5'),darkMat=material('#33474d'),snowMat=material('#e0e6e7');
     const facadeMats=palettes.map(([base,windowColor],index)=>{const map=texture(64,64,c=>{c.fillStyle=base;c.fillRect(0,0,64,64);c.fillStyle=index%2?'#8d948e':'#a7aaa0';c.fillRect(0,61,64,3);c.fillStyle=windowColor;const margin=index%3===0?8:13;c.fillRect(margin,10,64-margin*2,42);c.fillStyle='#b4c3bd';c.fillRect(margin+2,12,7,38);c.fillStyle=base;c.fillRect(31,10,2,42);if(index%2)c.fillRect(margin,31,64-margin*2,2);});map.wrapS=map.wrapT=THREE.RepeatWrapping;return material('#ffffff',{map});});
     const labels=['카페','약국','분식','문구','세탁','안경','사진','서점','입구','주거동','연구동'];
     const signColors=['#536f65','#456d68','#a0644b','#486a86','#77735f','#4f677d','#6b5d71','#6c7960','#4c626c','#687472','#5e737a'];
@@ -2255,7 +2404,7 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
     // premises receive only a neutral entrance, never an invented new business.
     for(const building of buildings){const feature=building.feature,t=tags(feature),ring=building.rings[0],h=Number(feature.height||t.renderHeight)||9;
       if(h<4.5||t.building==='greenhouse'||t.building==='shed'||t.building==='roof')continue;
-      const center=ring.reduce((v,p)=>[v[0]+p[0]/ring.length,v[1]+p[1]/ring.length],[0,0]);if(routeDistance(center)>150||excluded(building.bounds))continue;
+      const center=ring.reduce((v,p)=>[v[0]+p[0]/ring.length,v[1]+p[1]/ring.length],[0,0]);if(routeDistance(center)>220||excluded(building.bounds))continue;
       let best=null;
       for(let i=1;i<ring.length;i++){const a=ring[i-1],b=ring[i],edge=Math.hypot(b[0]-a[0],b[1]-a[1]);if(edge<6)continue;const point=[(a[0]+b[0])/2,(a[1]+b[1])/2];
         for(const road of motorSegments){if(!overlaps(bounds([point]),road.bounds,70))continue;const near=closest(point,road.a,road.b);if(near.distance<road.width/2+1||near.distance>70)continue;const perpendicular=[-(b[1]-a[1])/edge,(b[0]-a[0])/edge],sign=perpendicular[0]*(near.point[0]-point[0])+perpendicular[1]*(near.point[1]-point[1])>=0?1:-1,direction=[perpendicular[0]*sign,perpendicular[1]*sign];if(inPolygon([point[0]+direction[0]*.3,point[1]+direction[1]*.3],building.rings))continue;
@@ -2270,11 +2419,11 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
     }
     // Supplemental volumes are limited to actual urban polygons and never fill
     // parkland simply to make the image busier. Their locations remain inspectable.
-    const candidateSegments=motorSegments.filter(s=>s.length>=14&&routeDistance([(s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2])<140).sort((a,b)=>routeDistance(a.a)-routeDistance(b.a)||hash(a.id)-hash(b.id));
+    const candidateSegments=motorSegments.filter(s=>s.length>=14&&routeDistance([(s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2])<205).sort((a,b)=>routeDistance(a.a)-routeDistance(b.a)||hash(a.id)-hash(b.id));
     outer:for(const road of candidateSegments){const tangent=[(road.b[0]-road.a[0])/road.length,(road.b[1]-road.a[1])/road.length],normal=[-tangent[1],tangent[0]];
-      for(let along=9+(hash(road.id)%8);along<road.length-7;along+=17){for(const side of [-1,1]){
-        if(descriptors.length>=90)break outer;const seed=hash(road.id+':'+Math.floor(along)+':'+side),w=7+(seed%5)*1.35,d=8+(seed%4)*2,h=6+(seed%7)*3;
-        const street=[road.a[0]+tangent[0]*along,road.a[1]+tangent[1]*along],offset=road.width/2+4.5+d/2,center=[street[0]+normal[0]*side*offset,street[1]+normal[1]*side*offset];if(routeDistance(center)>150)continue;
+      for(let along=8+(hash(road.id)%7);along<road.length-7;along+=13){for(const side of [-1,1]){
+        if(descriptors.length>=170)break outer;const seed=hash(road.id+':'+Math.floor(along)+':'+side),w=6.4+(seed%5)*1.15,d=7.5+(seed%4)*1.5,h=9+(seed%8)*3;
+        const street=[road.a[0]+tangent[0]*along,road.a[1]+tangent[1]*along],offset=road.width/2+4.0+d/2,center=[street[0]+normal[0]*side*offset,street[1]+normal[1]*side*offset];if(routeDistance(center)>220)continue;
         const container=urban.find(a=>overlaps(a.bounds,bounds([center]))&&inPolygon(center,a.rings));if(!container)continue;
         const rect=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[center[0]+tangent[0]*a*w/2+normal[0]*b*d/2,center[1]+tangent[1]*a*w/2+normal[1]*b*d/2]);if(!permissible(rect,container))continue;
         const descriptor={id:'interpreted-infill-'+descriptors.length,sourceUrbanId:container.id,landuse:container.landuse,ring:rect,point:center,width:w,depth:d,height:h,bounds:bounds(rect),distanceToRoute:routeDistance(center),interpreted:true};descriptors.push(descriptor);
@@ -2283,6 +2432,7 @@ window.Bus108GeographicData={"version":1,"title":"108 · 월평역에서 충남�
         for(const part of geometry.groups){const sliced=new THREE.BufferGeometry();for(const attribute of ['position','normal','uv']){const source=geometry.getAttribute(attribute);sliced.setAttribute(attribute,new THREE.BufferAttribute(source.array.slice(part.start*source.itemSize,(part.start+part.count)*source.itemSize),source.itemSize));}batch(sliced,part.materialIndex===0?roofMat:facadeMats[seed%facadeMats.length],center);}geometry.dispose();
         const frontNormal=[-normal[0]*side,-normal[1]*side],front=[center[0]+frontNormal[0]*d/2,center[1]+frontNormal[1]*d/2];frontage(front,frontNormal,w*.88,3.15,container.landuse==='residential'&&seed%3===0?9:seed%8,descriptor.id);
         box(concrete,center,h+.32,w*.45,.64,d*.40,Math.atan2(tangent[1],tangent[0]));
+        box(snowMat,center,h+.66,w*.46,.045,d*.41,Math.atan2(tangent[1],tangent[0])); metadata.winterRoofDetails++;
         metadata.rooftopDetails++;
       }}
     }
@@ -2850,7 +3000,8 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
     const Utterance = options.SpeechSynthesisUtterance || window.SpeechSynthesisUtterance;
     const setTimer = options.setTimeout || window.setTimeout.bind(window);
     const clearTimer = options.clearTimeout || window.clearTimeout.bind(window);
-    const buffers = new Map();
+    const buffers = new Map(), clipLoads = new Map();
+    let clipFetchCount = 0, clipDecodeCount = 0, fallbackCount = 0, lastPlaybackSource = '';
     const volumes = Object.assign({}, CHANNELS);
     let enabled = false, paused = false, onFoot = false, destroyed = false;
     let clock = 0, index = 0, observedIndex = null, current = null;
@@ -2873,8 +3024,28 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
         enabled, paused, onFoot, playing: !!current && ['playing', 'speaking'].includes(current.status),
         kind: current ? current.kind : null, status,
         label: current ? current.label : '', text: current ? current.text : '',
-        source: current ? current.source : '', voiceName: current ? current.voiceName || '' : '', error: lastError
+        source: current ? current.source : '', voiceName: current ? current.voiceName || '' : '', error: lastError,
+        fallbackReason: current ? current.fallbackReason || '' : '', lastPlaybackSource,
+        clipAssets: clipAssetState()
       });
+    }
+    function sourceLabel(src) { return src.startsWith('data:') ? src.slice(0, src.indexOf(',') < 0 ? 40 : src.indexOf(',')) + ' [embedded]' : src; }
+    function speechItems() {
+      const manifest = getManifest() || {}, entries = [];
+      for (const [key, kind] of [['stops', 'announcement'], ['advertisements', 'advertisement'], ['notices', 'notice']]) {
+        for (const [index, item] of (Array.isArray(manifest[key]) ? manifest[key] : []).entries()) {
+          const src = typeof item.src === 'string' ? item.src.trim() : '';
+          entries.push({ id: item.id || key + '-' + index, kind, src });
+        }
+      }
+      return entries;
+    }
+    function clipAssetState() {
+      const items = speechItems().filter(item => item.src).map(item => {
+        const load = clipLoads.get(item.src);
+        return { id: item.id, kind: item.kind, src: sourceLabel(item.src), state: load ? load.state : 'idle', error: load ? load.error : '' };
+      });
+      return { total: items.length, ready: items.filter(item => item.state === 'ready').length, loading: items.filter(item => item.state === 'loading').length, failed: items.filter(item => item.state === 'failed').length, fetchCount: clipFetchCount, decodeCount: clipDecodeCount, fallbackCount, items };
     }
     function interval() {
       const value = Number(random());
@@ -2950,18 +3121,35 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
     }
     async function decoded(context, src) {
       if (!buffers.has(src)) {
+        const load = { state: 'loading', error: '' }; clipLoads.set(src, load);
         const loading = (async () => {
           if (!fetchAudio) throw new Error('Audio fetch is unavailable');
+          clipFetchCount++;
           const response = await fetchAudio(src);
           if (!response.ok) throw new Error('Audio response ' + response.status);
           const data = await response.arrayBuffer();
           if (!data.byteLength) throw new Error('Empty audio clip');
-          return context.decodeAudioData(data.slice(0));
+          clipDecodeCount++;
+          const buffer = await context.decodeAudioData(data.slice(0));
+          if (!buffer || !Number.isFinite(buffer.duration) || buffer.duration <= 0) throw new Error('Invalid audio duration');
+          load.state = 'ready'; load.error = '';
+          if (!destroyed) emit(lastStatus);
+          return buffer;
         })();
         buffers.set(src, loading);
-        loading.catch(() => { if (buffers.get(src) === loading) buffers.delete(src); });
+        loading.catch(error => { load.state = 'failed'; load.error = String(error && error.message || error).slice(0, 160); if (buffers.get(src) === loading) buffers.delete(src); if (!destroyed) emit(lastStatus); });
       }
       return buffers.get(src);
+    }
+    async function preload(selector) {
+      if (destroyed) return [];
+      const context = getContext(), selected = selector == null ? null : new Set(Array.isArray(selector) ? selector : [selector]);
+      const items = speechItems().filter(item => item.src && (!selected || selected.has(item.id) || selected.has(item.kind)));
+      if (!context || context.state === 'closed') return items.map(item => ({ id: item.id, available: false, error: 'Audio context is unavailable' }));
+      return Promise.all(items.map(async item => {
+        try { await decoded(context, item.src); return { id: item.id, available: !destroyed }; }
+        catch (error) { return { id: item.id, available: false, error: String(error && error.message || error).slice(0, 160) }; }
+      }));
     }
     function captionOnly(token, error) {
       if (!valid(token)) return;
@@ -2995,7 +3183,7 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
         utterance.volume = volumes[job.kind];
         job.utterance = utterance; job.source = 'browser-speech'; job.voiceName = voice.name || voice.lang || '한국어 음성';
         job.deadline = clock + estimatedDuration(job.text) + 8;
-        utterance.onstart = () => { if (!valid(token)) return; job.status = 'speaking'; invoke(onDuck, .3); emit('speaking'); };
+        utterance.onstart = () => { if (!valid(token)) return; job.status = 'speaking'; lastPlaybackSource = 'browser-speech'; invoke(onDuck, .3); emit('speaking'); };
         utterance.onend = () => finish(token, 'idle');
         utterance.onerror = event => {
           if (!valid(token)) return;
@@ -3024,10 +3212,16 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
       const job = current;
       const src = typeof job.item.src === 'string' ? job.item.src.trim() : '';
       const context = getContext();
-      if (!src || !context || context.state === 'closed') { speak(token); return; }
+      if (!src) { speak(token); return; }
+      if (!context || context.state === 'closed') {
+        fallbackCount++; job.fallbackReason = 'Audio context is unavailable';
+        lastError = '제작 음원을 불러오지 못해 기기 음성으로 안내합니다.';
+        speak(token); return;
+      }
       try {
-        if (context.state === 'suspended' && typeof context.resume === 'function') await context.resume();
+        if (context.state !== 'running' && typeof context.resume === 'function') await context.resume();
         if (!valid(token)) return;
+        if (context.state !== 'running') throw new Error('Audio context is ' + context.state);
         const buffer = await decoded(context, src);
         if (!valid(token)) return;
         const source = context.createBufferSource(); source.buffer = buffer;
@@ -3038,14 +3232,17 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
         const destination = typeof options.getDestination === 'function' ? options.getDestination() : null;
         gain.connect(destination || context.destination);
         job.sourceNode = source; job.gain = gain; job.nodes = [source, high, low, gain];
-        job.status = 'playing'; job.source = 'clip'; job.voiceName = job.item.voiceName || '재현 음원'; job.deadline = clock + Math.max(1, Number(buffer.duration) || estimatedDuration(job.text)) + 3;
+        const lead = job.kind === 'announcement' ? 1 : .04;
+        job.status = 'playing'; job.source = 'clip'; job.voiceName = job.item.voiceName || '재현 음원'; job.deadline = clock + lead + Math.max(1, Number(buffer.duration) || estimatedDuration(job.text)) + 3;
         source.onended = () => finish(token, 'idle');
-        invoke(onDuck, .3); emit('playing');
-        source.start(context.currentTime + (job.kind === 'announcement' ? .23 : .04));
+        // Leave room for the three-note attention chime before station names.
+        source.start(context.currentTime + lead);
+        lastPlaybackSource = 'clip'; invoke(onDuck, .3); emit('playing');
       } catch (error) {
         if (!valid(token)) return;
         releaseNodes(job); job.sourceNode = null;
-        lastError = '음원 대신 브라우저 재현 음성을 사용합니다.';
+        fallbackCount++; job.fallbackReason = String(error && error.message || error).slice(0, 160);
+        lastError = '제작 음원을 불러오지 못해 기기 음성으로 안내합니다.';
         speak(token);
       }
     }
@@ -3131,8 +3328,11 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
       const changed = observedIndex !== null && index !== observedIndex;
       observedIndex = index;
       if (!canPlay()) return getState();
-      const dt = Number(frame.dt);
-      clock += Number.isFinite(dt) ? Math.max(0, Math.min(.25, dt)) : 0;
+      const dt = Number(frame.dt), wallDt = Number(frame.wallDt);
+      // A slow 3D frame must not stretch a five-second announcement delay into
+      // a minute. The host supplies actual wall seconds separately from its
+      // physics step; long return-from-background gaps still cannot catch up.
+      clock += frame.wallDt != null && Number.isFinite(wallDt) ? Math.max(0, wallDt > 2 ? .25 : wallDt) : Number.isFinite(dt) ? Math.max(0, Math.min(.25, dt)) : 0;
       if (changed) {
         pendingAnnouncement = index;
         // Station information takes priority over ads, safety notices and obsolete station audio.
@@ -3164,11 +3364,11 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
       return {
         enabled, paused, onFoot, destroyed, elapsed: clock, index, status: lastStatus,
         playing: !!current && ['playing', 'speaking'].includes(current.status),
-        current: current ? { id: current.id, kind: current.kind, text: current.text, label: current.label, source: current.source, status: current.status, voiceName: current.voiceName || '', age: Math.max(0, clock - current.startedAt) } : null,
+        current: current ? { id: current.id, kind: current.kind, text: current.text, label: current.label, source: current.source, status: current.status, voiceName: current.voiceName || '', fallbackReason: current.fallbackReason || '', age: Math.max(0, clock - current.startedAt) } : null,
         queuedAnnouncement: pendingAnnouncement, queuedAdvertisement: pendingAdvertisement,
         nextAnnouncementIn: Number.isFinite(announcementAt) ? Math.max(0, announcementAt - clock) : null,
         nextAdvertisementIn: Number.isFinite(advertisementAt) ? Math.max(0, advertisementAt - clock) : null,
-        volumes: Object.assign({}, volumes), error: lastError
+        volumes: Object.assign({}, volumes), error: lastError, lastPlaybackSource, clipAssets: clipAssetState()
       };
     }
     function getVoiceStatus() {
@@ -3177,10 +3377,10 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
     }
     function destroy() {
       if (destroyed) return;
-      enabled = false; stop(); destroyed = true; buffers.clear(); emit('destroyed');
+      enabled = false; stop(); destroyed = true; buffers.clear(); clipLoads.clear(); emit('destroyed');
       if (owner === api) owner = null;
     }
-    const api = Object.freeze({ setEnabled, setVolume, setPaused, setOnFoot, update, playAnnouncement, playAdvertisement, stop, getState, getVoiceStatus, destroy });
+    const api = Object.freeze({ setEnabled, setVolume, setPaused, setOnFoot, update, preload, playAnnouncement, playAdvertisement, stop, getState, getVoiceStatus, destroy });
     owner = api;
     return api;
   }
@@ -3701,7 +3901,7 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
 })();
 
 </script><script>
-/* Optional authored audio effects. Missing clips leave synthesis to the host.
+/* Generated audio effects with cancellable playback and host synthesis fallback.
  * All sources route through the existing master gain; no context is created.
  * stopAll() invalidates pending work before physically stopping active audio.
  */
@@ -3716,8 +3916,8 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
     const fetchAudio = options.fetch || (typeof global.fetch === 'function' ? global.fetch.bind(global) : null);
     const schedule = options.setTimeout || (typeof global.setTimeout === 'function' ? global.setTimeout.bind(global) : null);
     const unschedule = options.clearTimeout || (typeof global.clearTimeout === 'function' ? global.clearTimeout.bind(global) : null);
-    const encoded = new Map(), failed = new Map(), generations = new Map(), jobs = new Set(), engineJobs = new Map();
-    let decoded = new WeakMap(), epoch = 0, nextId = 0, disposed = false;
+    const encoded = new Map(), fetched = new Set(), fetching = new Set(), failed = new Map(), generations = new Map(), jobs = new Set(), engineJobs = new Map();
+    let decoded = new WeakMap(), ready = new WeakMap(), decoding = new WeakMap(), epoch = 0, nextId = 0, disposed = false;
     let engineDesired = { level:0, speed:0 }, fetchCount = 0, decodeCount = 0, lastError = '';
     const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
     function kindOf(value) { const key=String(value || '').trim();return Object.prototype.hasOwnProperty.call(ALIASES,key)?ALIASES[key]:key; }
@@ -3748,6 +3948,7 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
     }
     function loadBytes(src) {
       if(!encoded.has(src)){
+        fetching.add(src);
         const loading=(async()=>{
           if(!fetchAudio)throw new Error('효과음 파일을 불러올 수 없습니다.');
           fetchCount++;
@@ -3755,19 +3956,25 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
           if(!response||!response.ok)throw new Error('효과음 응답 '+(response&&response.status||'없음'));
           const bytes=await response.arrayBuffer();
           if(!bytes||!bytes.byteLength)throw new Error('효과음 파일이 비어 있습니다.');
+          if(!disposed)fetched.add(src);
           return bytes;
         })();
         encoded.set(src,loading);
+        loading.finally(()=>fetching.delete(src)).catch(()=>{});
         loading.catch(()=>{if(encoded.get(src)===loading)encoded.delete(src);});
       }
       return encoded.get(src);
     }
     function loadDecoded(c,src) {
       if(!decoded.has(c))decoded.set(c,new Map());
+      if(!ready.has(c))ready.set(c,new Set());
+      if(!decoding.has(c))decoding.set(c,new Set());
       const cache=decoded.get(c);
       if(!cache.has(src)){
-        const loading=(async()=>{const bytes=await loadBytes(src);if(disposed)throw new Error('효과음 재생이 종료되었습니다.');decodeCount++;const buffer=await c.decodeAudioData(bytes.slice(0));if(!buffer||!Number.isFinite(buffer.duration)||buffer.duration<=0)throw new Error('효과음 길이를 확인할 수 없습니다.');return buffer;})();
+        const pending=decoding.get(c);pending.add(src);
+        const loading=(async()=>{const bytes=await loadBytes(src);if(disposed)throw new Error('효과음 재생이 종료되었습니다.');decodeCount++;const buffer=await c.decodeAudioData(bytes.slice(0));if(!buffer||!Number.isFinite(buffer.duration)||buffer.duration<=0)throw new Error('효과음 길이를 확인할 수 없습니다.');if(!disposed)ready.get(c).add(src);return buffer;})();
         cache.set(src,loading);
+        loading.finally(()=>pending.delete(src)).catch(()=>{});
         loading.catch(()=>{if(cache.get(src)===loading)cache.delete(src);});
       }
       return cache.get(src);
@@ -3801,8 +4008,9 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
     async function start(job) {
       let stage='resume';
       try{
-        if(job.context.state==='suspended'&&typeof job.context.resume==='function')await job.context.resume();
+        if(job.context.state!=='running'&&typeof job.context.resume==='function')await job.context.resume();
         if(!valid(job)){finish(job,'cancelled',false);return;}
+        if(job.context.state!=='running')throw new Error('Audio context is '+job.context.state);
         stage='load';const buffer=await loadDecoded(job.context,job.src);
         if(!valid(job)||volume(job.kind)===0||isEngineKind(job.kind)&&engineDesired.level<=0){finish(job,'cancelled',false);return;}
         stage='connect';
@@ -3882,11 +4090,21 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
       }));
     }
     function sourceLabel(src){return src.startsWith('data:')?src.slice(0,src.indexOf(',')<0?40:src.indexOf(','))+' [embedded]':src;}
+    function assetState(){
+      const c=context(),available=c&&ready.get(c),pending=c&&decoding.get(c);
+      let effects;try{effects=(getManifest()||{}).effects||{};}catch(_){effects={};}
+      const items=Object.keys(effects).map(kind=>{
+        const entry=effect(kind);if(!entry)return null;
+        const src=entry.src,state=available&&available.has(src)?'ready':failed.has(src)?'failed':fetching.has(src)||pending&&pending.has(src)?'loading':fetched.has(src)?'fetched':'idle';
+        return{kind,src:sourceLabel(src),state,error:failed.get(src)||''};
+      }).filter(Boolean);
+      return{total:items.length,ready:items.filter(item=>item.state==='ready').length,loading:items.filter(item=>item.state==='loading').length,failed:items.filter(item=>item.state==='failed').length,items};
+    }
     function getState(){
       const engines=[...engineJobs.values()],primary=engineJobs.get('engine')||engineJobs.get('engineRunning')||engineJobs.get('engineIdle');
-      return{disposed,enabled:enabled(),active:jobs.size,pending:[...jobs].filter(job=>job.state==='loading').length,playing:[...jobs].filter(job=>job.state==='playing').length,clips:[...jobs].map(job=>({id:job.id,kind:job.kind,src:sourceLabel(job.src),state:job.state,loop:job.loop,startedAt:job.startedAt})),engine:{level:engineDesired.level,speed:engineDesired.speed,playing:engines.some(job=>job.state==='playing'),loading:engines.some(job=>job.state==='loading'),rate:primary?primary.rate:null,stems:engines.map(job=>({kind:job.kind,state:job.state,weight:job.weight,rate:job.rate}))},cachedSources:encoded.size,fetchCount,decodeCount,failedSources:failed.size,lastError};
+      return{disposed,enabled:enabled(),active:jobs.size,pending:[...jobs].filter(job=>job.state==='loading').length,playing:[...jobs].filter(job=>job.state==='playing').length,clips:[...jobs].map(job=>({id:job.id,kind:job.kind,src:sourceLabel(job.src),state:job.state,loop:job.loop,startedAt:job.startedAt})),engine:{level:engineDesired.level,speed:engineDesired.speed,playing:engines.some(job=>job.state==='playing'),loading:engines.some(job=>job.state==='loading'),rate:primary?primary.rate:null,stems:engines.map(job=>({kind:job.kind,state:job.state,weight:job.weight,rate:job.rate}))},cachedSources:encoded.size,fetchCount,decodeCount,failedSources:failed.size,lastError,assets:assetState()};
     }
-    function dispose(){if(disposed)return;stopAll();disposed=true;encoded.clear();failed.clear();decoded=new WeakMap();}
+    function dispose(){if(disposed)return;stopAll();disposed=true;encoded.clear();fetched.clear();fetching.clear();failed.clear();decoded=new WeakMap();ready=new WeakMap();decoding=new WeakMap();}
     return{play,preload,setEngine,stopAll,getState,dispose};
   }
   global.Bus108GeneratedSounds=Object.freeze({create});
@@ -3906,11 +4124,11 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
  let cameraYaw=.14,cameraPitch=-.025,targetYaw=.14,targetPitch=-.025,lookFollow=null;
  let prevFocus=null,drawerType='',pointer=null,keys={},audio=null,lastHud=-1;
  let cardReaderLights={},generatedSounds=null,cabinSounds=null,vader=null,stopLamp=null,vaderBreathAt=8,catMeowAt=20;
- let announcedStopIndex=0,broadcasts=null,broadcastDuck=1,broadcastState={status:'off',playing:false};
- const soundLevels={engine:.6,event:.65,stop:.9,announcement:.78,advertisement:.42,notice:.65};
+ let announcedStopIndex=0,broadcasts=null,broadcastDuck=1,broadcastState={status:'off',playing:false},stopBellGlowUntil=0,winterSnow=null;
+ const soundLevels={engine:.5,event:.72,stop:.85,announcement:.86,advertisement:.58,notice:.72};
  const eye=new THREE.Vector3(-.94,1.5,3.43),targetEye=eye.clone();
  const temporary=new THREE.Vector3();
- const palette={afternoon:{sky:'#b9cbd7',fog:'#c0ccd1',sun:'#fff0d4',hemi:.82,sunPower:.86,hour:17},rain:{sky:'#8dabad',fog:'#93aca7',sun:'#d6e2cb',hemi:.92,sunPower:.47,hour:14},night:{sky:'#192c40',fog:'#243c4c',sun:'#99a6ce',hemi:.42,sunPower:.35,hour:21}};
+ const palette={afternoon:{sky:'#b7c6d0',fog:'#bdc9d1',sun:'#e8e6da',hemi:.94,sunPower:.52,hour:16},rain:{sky:'#a0b2c1',fog:'#bdc9d3',sun:'#e2eaf0',hemi:1.02,sunPower:.28,hour:14},night:{sky:'#172a40',fog:'#283d53',sun:'#a8b7d4',hemi:.54,sunPower:.3,hour:21}};
  let atmosphere='afternoon';
  const geographicData=window.Bus108GeographicData;
  const stopNames=geographicData?geographicData.route.stops.map(stop=>stop.name):[];
@@ -3921,13 +4139,16 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
  function caption(message,duration){$('#quiet-caption').textContent=message;$('#quiet-caption').classList.add('show');captionTime=duration||4;}
  function geographicAudioManifest(){const base=window.Bus108AudioManifest||{};return {...base,routeNote:'대전시 공개 좌표로 재생하는 108번 일부 구간입니다. 실시간 운행 방송이 아닙니다.',stops:stopNames.map((name,index)=>{const id='geo-stop-'+index,text='이번 정류장은, '+name+', '+name+'입니다. '+(index<stopNames.length-1?'다음 정류장은, '+stopNames[index+1]+'입니다.':'이번 풍경 구간은 여기까지입니다.')+' 내리실 문은 오른쪽입니다.';const clip=(base.stops||[]).find(item=>(item.id===id||item.name===name)&&item.text===text)||{};return {...clip,id,name,src:clip.src||null,label:clip.label||'정류장 안내방송 재현',text};})};}
  function requestAlighting(){if(onFoot){boardAgain();return;}if(rideState.phase==='returning')return;if(rideState.phase==='stopped'){playSound('bell');stepOutside();return;}rideState=ride.requestStop();$('#stop-button span').textContent=rideState.requested?'하차 예약 취소':'잠깐 내리기';caption(rideState.requested?'다음 정류장에서 내릴게요. 정차하면 산책을 시작합니다.':'하차 예약을 취소했어요.');if(rideState.requested)playSound('bell');}
+ function pressCabinBell(){if(!started||onFoot||rideState.phase==='returning')return;if(rideState.requested){caption('이미 하차벨을 눌렀어요. 다음 정류장에서 내립니다.');return;}playSound('bell');if(rideState.phase==='stopped'){stopBellGlowUntil=elapsed+2.5;caption('정차 중입니다. 잠깐 내리기를 누르면 보도로 나갈 수 있어요.');return;}rideState=ride.requestStop();$('#stop-button span').textContent='하차 예약 취소';caption('하차벨을 눌렀어요. 다음 정류장에서 내려요.');}
+ function physicalKey(event){const match=/^Key([WASD])$/.exec(event.code||'');return match?match[1].toLowerCase():String(event.key||'').toLowerCase();}
+ function walkInput(held){const forward=Number(!!(held.w||held.arrowup))-Number(!!(held.s||held.arrowdown)),right=Number(!!(held.d||held.arrowright))-Number(!!(held.a||held.arrowleft)),length=Math.max(1,Math.hypot(forward,right));return{forward:forward/length,right:right/length};}
  function appendRouteOverview(body){
   const intro=document.createElement('p');intro.textContent='월평역에서 충남대산학연까지. 실제 108번이 지나는 길을 천천히 따라갑니다.';body.appendChild(intro);
   const map=document.createElement('canvas');map.id='route-map';map.setAttribute('aria-label','월평역부터 충남대산학연까지의 실제 도로와 정류장 지도');body.appendChild(map);Bus108RoutePanel.draw(map,geographicData,travel);
-  const stops=document.createElement('div');stops.className='route-stops';geographicData.route.stops.forEach((stop,index)=>{const button=document.createElement('button');const name=document.createElement('span'),distance=document.createElement('small');name.textContent=stop.name;distance.textContent=(stop.distance/1000).toFixed(2)+'km · 여기서 타기';button.append(name,distance);button.onclick=()=>{if(onFoot)boardAgain();if(passengerService)passengerService.reset();rideState=ride.seekStop(index);lastHud=-1;travel=rideState.distance;world.update(0,travel,palette[atmosphere].hour);if(broadcasts)broadcasts.stop();closeDrawer();caption(stop.name+'에서 잠깐 쉬었다 출발합니다.');};stops.appendChild(button);});body.appendChild(stops);
+  const stops=document.createElement('div');stops.className='route-stops';geographicData.route.stops.forEach((stop,index)=>{const button=document.createElement('button');const name=document.createElement('span'),distance=document.createElement('small');name.textContent=stop.name;distance.textContent=(stop.distance/1000).toFixed(2)+'km · 여기서 타기';button.append(name,distance);button.onclick=()=>{if(onFoot)boardAgain();if(passengerService)passengerService.reset();rideState=ride.seekStop(index);stopBellGlowUntil=0;$('#stop-button span').textContent='잠깐 내리기';lastHud=-1;travel=rideState.distance;world.update(0,travel,palette[atmosphere].hour);if(broadcasts)broadcasts.stop();closeDrawer();caption(stop.name+'에서 잠깐 쉬었다 출발합니다.');};stops.appendChild(button);});body.appendChild(stops);
   const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='풍경에 사용한 자료';details.appendChild(summary);
   const text=document.createElement('p');const counts=geographicData.counts||{};text.textContent='대전시 버스 경로·정류장과 OpenStreetMap의 도로·건물·하천·공원 배치를 사용했습니다. '+(counts.sourceBuildingRecords||counts.buildings||geographicData.features.buildings.length)+'개 건물의 평면 위치를 반영했습니다. 높이·보도 폭 일부는 추정했고, 외벽·간판·지형 높이는 실측 재현이 아닙니다. 일부 상가는 도심 분위기를 위한 보완 표현이며, 주변 차량·버스·공사와 보행자·승객은 게임 속 연출입니다. 실시간 버스 위치를 표시하는 화면은 아닙니다.';details.appendChild(text);
-  for(const item of [{name:'대전시 버스 경로 자료',url:'https://www.data.go.kr/data/15178240/fileData.do'},{name:'대전시 정류장 자료',url:'https://www.data.go.kr/data/15081730/fileData.do'},{name:'© OpenStreetMap contributors · ODbL',url:'https://www.openstreetmap.org/copyright'},{name:'사용한 지리자료와 출처 내려받기',url:'data/geographic-data.json'}]){const link=document.createElement('a');link.textContent=item.name;link.href=item.url;if(item.url==='data/geographic-data.json'){link.href=URL.createObjectURL(new Blob([JSON.stringify(geographicData)],{type:'application/json'}));link.download='daejeon108-geographic-data.json';}link.target='_blank';link.rel='noopener';details.appendChild(link);}
+  for(const item of [{name:'대전시 버스 경로 자료',url:'https://www.data.go.kr/data/15178240/fileData.do'},{name:'대전시 정류장 자료',url:'https://www.data.go.kr/data/15081730/fileData.do'},{name:'© OpenStreetMap contributors · ODbL',url:'https://www.openstreetmap.org/copyright'},{name:'사용한 지리자료와 출처 내려받기',url:'data/geographic-data.json'},{name:'2025 대전시 버스 실내 참고 자료',url:'https://www.daejeon.go.kr/drh/board/boardNormalView.do?boardId=normal_0189&menuSeq=1632&ntatcSeq=1481363489'},{name:'2026 대전시 승강구 참고 자료',url:'https://www.daejeon.go.kr/drh/depart/board/boardNormalView.do?boardId=normal_0189&menuSeq=1632&ntatcSeq=1513372801'},{name:'IBS 대전의 교통약자·임산부 좌석 안내',url:'https://centers.ibs.re.kr/html/living_en/transport/bus-c-res-seating.html'}]){const link=document.createElement('a');link.textContent=item.name;link.href=item.url;if(item.url==='data/geographic-data.json'){link.href=URL.createObjectURL(new Blob([JSON.stringify(geographicData)],{type:'application/json'}));link.download='daejeon108-geographic-data.json';}link.target='_blank';link.rel='noopener';details.appendChild(link);}
   body.appendChild(details);
  }
  function noteLabel(){ $('#view-label').textContent=onFoot?'정류장 산책 · 1인칭':bus.seats[seatIndex].label+' · 1인칭'; }
@@ -3937,8 +4158,9 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
  function createStopLamp(){const make=active=>pixelTexture(256,48,c=>{c.fillStyle=active?'#b72d25':'#302929';c.fillRect(0,0,256,48);c.strokeStyle=active?'#f5744b':'#62534c';c.lineWidth=3;c.strokeRect(2,2,252,44);c.fillStyle=active?'#fff1cb':'#735d55';c.textAlign='center';c.font='bold 28px sans-serif';c.fillText('하차합니다',128,34);});const on=make(true),off=make(false);const lamp=new THREE.Mesh(new THREE.PlaneGeometry(1.18,.22),new THREE.MeshBasicMaterial({map:off}));lamp.position.set(0,2.17,-3.77);lamp.userData={on,off,active:false};return lamp;}
  function createCardReaderLights(){for(const direction of ['boarding','alighting']){const point=bus.cardReaderPositions[direction];const light=new THREE.Mesh(new THREE.PlaneGeometry(.15,.085),new THREE.MeshBasicMaterial({color:'#caffba',side:THREE.DoubleSide}));light.name=direction+'-card-accepted';light.position.fromArray(point);light.position.z+=direction==='boarding'?.018:-.018;light.visible=false;light.userData.until=0;bus.group.add(light);cardReaderLights[direction]=light;}}
  function createCat(){
-  const g=new THREE.Group(),furMap=pixelTexture(32,32,(c,w,h)=>{c.fillStyle='#a7aaa0';c.fillRect(0,0,w,h);for(let i=0;i<100;i++){c.fillStyle=i%3?'#8f968c':'#c7c7b2';c.fillRect((i*17)%w,(i*11)%h,2,1);}});
-  const fur=new THREE.MeshLambertMaterial({map:furMap}),white=new THREE.MeshLambertMaterial({color:'#e8dfc4'}),dark=new THREE.MeshBasicMaterial({color:'#203d35'}),pink=new THREE.MeshLambertMaterial({color:'#c99486'});
+  const g=new THREE.Group(),coats=[{id:'gray',label:'회색 고양이',base:'#a7aaa0',stripe:'#747f77',fleck:'#c7c7b2',paws:'#e8dfc4',eyes:'#203d35'},{id:'black',label:'검정 고양이',base:'#2d343b',stripe:'#1c222b',fleck:'#4b5358',paws:'#41484c',eyes:'#cdbb62'},{id:'orange',label:'치즈 고양이',base:'#bf763e',stripe:'#855029',fleck:'#e3ae67',paws:'#f0dec0',eyes:'#375741'}];
+  coats.forEach(coat=>coat.map=pixelTexture(32,32,(c,w,h)=>{c.fillStyle=coat.base;c.fillRect(0,0,w,h);for(let i=0;i<48;i++){c.fillStyle=i%3?coat.stripe:coat.fleck;c.fillRect((i*17)%w,(i*11)%h,i%3?5:2,1);}}));
+  const fur=new THREE.MeshLambertMaterial({map:coats[0].map}),white=new THREE.MeshLambertMaterial({color:coats[0].paws}),dark=new THREE.MeshBasicMaterial({color:coats[0].eyes}),pink=new THREE.MeshLambertMaterial({color:'#c99486'});
   const piece=(geo,mat,x,y,z,parent=g)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m;};
   const body=piece(new THREE.SphereGeometry(1,8,6),fur,0,.28,0);body.scale.set(.18,.19,.35);
   const head=new THREE.Group();head.position.set(0,.46,-.29);g.add(head);const face=piece(new THREE.SphereGeometry(.21,7,5),fur,0,0,0,head);face.scale.set(1,1,.85);
@@ -3946,71 +4168,97 @@ window.Bus108AudioManifest = {"version":3,"language":"ko-KR","sourceType":"eleve
   piece(new THREE.SphereGeometry(.025,4,3),pink,0,-.046,-.208,head);
   const legs=[];for(const side of[-1,1])for(const end of[-1,1]){const l=new THREE.Group();l.position.set(side*.12,.23,end*.23);g.add(l);piece(new THREE.CylinderGeometry(.045,.041,.2,5),fur,0,-.09,0,l);piece(new THREE.BoxGeometry(.09,.055,.13),white,0,-.18,-.018,l);legs.push(l);}
   const tail=new THREE.Group();tail.position.set(0,.37,.29);g.add(tail);for(let i=0;i<5;i++){const t=piece(new THREE.SphereGeometry(.06,5,4),fur,Math.sin(i*.28)*.12,.1+i*.095,i*.035,tail);t.scale.set(.8,1.7,.8);}
-  g.userData.legs=legs;g.userData.tail=tail;g.userData.head=head;g.userData.kind='cat';g.traverse(o=>{o.userData.kind='cat';});g.visible=false;return g;
+  g.userData.legs=legs;g.userData.tail=tail;g.userData.head=head;g.userData.coats=coats;g.userData.fur=fur;g.userData.paws=white;g.userData.eyes=dark;g.userData.coat='gray';g.userData.coatLabel=coats[0].label;g.userData.kind='cat';g.traverse(o=>{o.userData.kind='cat';});g.visible=false;return g;
  }
+ function applyCatCoat(index){const coat=cat.userData.coats[clamp(Math.floor(index),0,2)];cat.userData.fur.map=coat.map;cat.userData.fur.needsUpdate=true;cat.userData.paws.color.set(coat.paws);cat.userData.eyes.color.set(coat.eyes);cat.userData.coat=coat.id;cat.userData.coatLabel=coat.label;}
+ function createWinterSnow(){const count=360,positions=new Float32Array(count*3);for(let i=0;i<count;i++){const side=i%2?1:-1;positions[i*3]=side*(3+(i*37%114));positions[i*3+1]=(i*17%220)/10;positions[i*3+2]=(i*47%260)-170;}const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));const snow=new THREE.Points(geometry,new THREE.PointsMaterial({color:'#f7fbff',size:.085,transparent:true,opacity:.76,depthWrite:false}));snow.name='winter-snow-outside';snow.frustumCulled=false;snow.visible=atmosphere==='rain';scene.add(snow);return snow;}
+ function updateWinterSnow(dt){if(!winterSnow||!winterSnow.visible||paused||!started)return;const position=winterSnow.geometry.getAttribute('position');for(let i=0;i<position.count;i++){let y=position.getY(i)-dt*(.8+(i%5)*.07);if(y<-.1)y=22;position.setY(i,y);}position.needsUpdate=true;}
  function createLetter(){
   const map=pixelTexture(128,192,(c,w,h)=>{c.fillStyle='#e8ddb4';c.fillRect(0,0,w,h);for(let i=0;i<140;i++){c.fillStyle=i%2?'#e2d5ac':'#eee5c4';c.fillRect((i*19)%w,(i*31)%h,3,2);}c.fillStyle='#9c6f59';c.fillRect(9,10,110,2);c.textAlign='center';c.font='bold 16px sans-serif';c.fillText('행운의 편지',64,38);c.fillStyle='#536b5c';c.font='12px sans-serif';['오늘의 행운은','창가에 앉아','잠깐 쉬는 것.','','답장도 전달도','필요 없어요.'].forEach((t,i)=>c.fillText(t,64,69+i*17));c.fillStyle='#a98966';c.fillRect(92,152,20,24);c.fillStyle='#e5d6ac';c.font='14px serif';c.fillText('108',102,170);});
   const p=new THREE.Mesh(new THREE.PlaneGeometry(.36,.54),new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide}));p.userData.kind='letter';p.visible=false;bus.group.add(p);return p;
  }
  function createCloud(){const g=new THREE.Group();const m=new THREE.MeshLambertMaterial({color:'#ecebd1'});function sphere(x,y,z,sx,sy,sz){const p=new THREE.Mesh(new THREE.SphereGeometry(1,7,5),m);p.position.set(x,y,z);p.scale.set(sx,sy,sz);g.add(p);}sphere(0,0,0,4.5,1.9,2);sphere(-4,.3,0,2.2,2,1.6);sphere(4,.1,0,2,1.8,1.6);sphere(3.5,2.1,0,1.5,1.8,1.3);sphere(6,2.3,0,1.3,1.8,1.3);const eyes=new THREE.MeshBasicMaterial({color:'#6c7e79'});for(const x of[3.4,5.5]){const e=new THREE.Mesh(new THREE.BoxGeometry(.38,.14,.1),eyes);e.position.set(x,1.85,1.25);g.add(e);}g.position.set(-25,19,-34);g.visible=false;g.traverse(o=>o.userData.kind='cloud');scene.add(g);return g;}
  function positionLetter(){const s=bus.seats[seatIndex];const side=s.position[0]<0?-1:1;letter.position.set(side*1.145,1.7,s.position[2]-.18);letter.rotation.set(0,side<0?Math.PI/2:-Math.PI/2,-.05);}
- function handleEvent(detail){if(detail.phase==='start'){if(detail.type==='cat'){cat.visible=true;catMeowAt=20;cat.position.set(0,0,-3.8);}if(detail.type==='letter'){positionLetter();letter.visible=true;}if(detail.type==='cloud')catCloud.visible=true;if(detail.type==='vader'&&vader){vader.reset();vader.group.visible=true;vaderBreathAt=8;}}else{if(detail.type==='cat')cat.visible=false;if(detail.type==='letter')letter.visible=false;if(detail.type==='cloud')catCloud.visible=false;if(detail.type==='vader'&&vader){vader.group.visible=false;if(cabinSounds)cabinSounds.stopAll('breath');if(generatedSounds)generatedSounds.stopAll('breath');}if(lookFollow===detail.type){lookFollow=null;if(!onFoot)targetEye.fromArray(bus.seats[seatIndex].position);}}}
+ function handleEvent(detail){if(detail.phase==='start'){if(detail.type==='cat'){cat.visible=true;applyCatCoat(Math.min(2,Math.floor(Math.random()*3)));catMeowAt=20;cat.position.set(0,0,-3.8);}if(detail.type==='letter'){positionLetter();letter.visible=true;}if(detail.type==='cloud')catCloud.visible=true;if(detail.type==='vader'&&vader){vader.reset();vader.group.visible=true;vaderBreathAt=8;}}else{if(detail.type==='cat')cat.visible=false;if(detail.type==='letter')letter.visible=false;if(detail.type==='cloud')catCloud.visible=false;if(detail.type==='vader'&&vader){vader.group.visible=false;if(cabinSounds)cabinSounds.stopAll('breath');if(generatedSounds)generatedSounds.stopAll('breath');}if(lookFollow===detail.type){lookFollow=null;if(!onFoot)targetEye.fromArray(bus.seats[seatIndex].position);}}}
  function lookAtPoint(point){const d=temporary.copy(point).sub(eye);targetYaw=Math.atan2(-d.x,-d.z);targetPitch=clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-.85,.6);}
- function inspectEvent(detail){if(onFoot)boardAgain();lookFollow=detail.type;targetEye.fromArray(bus.seats[seatIndex].position);if(detail.type==='cat'){targetEye.x=bus.seats[seatIndex].position[0]<0?-.16:.16;lookAtPoint(cat.position.clone().add(new THREE.Vector3(0,.45,0)));caption('고양이를 보려고 통로 쪽으로 살짝 몸을 기울였어요.');}else if(detail.type==='letter'){targetEye.x=bus.seats[seatIndex].position[0]*.45;lookAtPoint(letter.position);caption('창문에 붙은 편지를 눌러 읽어보세요.');}else if(detail.type==='vader'&&vader){targetEye.x=bus.seats[seatIndex].position[0]<0?-.12:.12;lookAtPoint(vader.getLookTarget());caption('교통카드는 제대로 찍고 탔네요.');}else{lookAtPoint(catCloud.position);caption('저 구름도 잠깐 쉬고 있는 것 같아요.');}}
- function initializeAudio(){if(audio)return audio;const Context=window.AudioContext||window.webkitAudioContext;if(!Context)return null;const context=new Context(),master=context.createGain();master.gain.value=.35;master.connect(context.destination);const buffer=context.createBuffer(1,context.sampleRate*2,context.sampleRate),data=buffer.getChannelData(0);let v=0;for(let i=0;i<data.length;i++){v=(v+(Math.random()*2-1)*.04)/1.025;data[i]=v;}const noise=context.createBufferSource();noise.buffer=buffer;noise.loop=true;const filter=context.createBiquadFilter();filter.type='lowpass';filter.frequency.value=230;const gain=context.createGain();gain.gain.value=0;noise.connect(filter);filter.connect(gain);gain.connect(master);noise.start();audio={context,master,engine:gain};return audio;}
- function setSound(value){soundEnabled=!!value;if(!soundEnabled&&cabinSounds)cabinSounds.stopAll();if(!soundEnabled&&generatedSounds)generatedSounds.stopAll();const a=soundEnabled?initializeAudio():audio;if(a){if(soundEnabled)a.context.resume().catch(()=>{});a.master.gain.setTargetAtTime(soundEnabled?.35:0,a.context.currentTime,.15);}if(soundEnabled&&generatedSounds)generatedSounds.preload();if(broadcasts)broadcasts.setEnabled(soundEnabled);updateAudioOptions();$('#sound-button').setAttribute('aria-pressed',String(soundEnabled));$('#sound-button span').textContent=soundEnabled?'소리 켜짐':'소리 꺼짐';$('#sound-button').title=soundEnabled?'모든 소리 끄기':'버스와 작은 사건의 소리 켜기';const icon=$('#sound-icon');icon.innerHTML=soundEnabled?'<path d="m11 4-6 5H2v6h3l6 5V4ZM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>':'<path d="m11 4-6 5H2v6h3l6 5V4ZM16 9l5 6M21 9l-5 6"/>';}
+ function inspectEvent(detail){if(onFoot)boardAgain();lookFollow=detail.type;targetEye.fromArray(bus.seats[seatIndex].position);if(detail.type==='cat'){targetEye.x=bus.seats[seatIndex].position[0]<0?-.16:.16;lookAtPoint(cat.position.clone().add(new THREE.Vector3(0,.45,0)));caption(cat.userData.coatLabel+'를 보려고 통로 쪽으로 살짝 몸을 기울였어요.');}else if(detail.type==='letter'){targetEye.x=bus.seats[seatIndex].position[0]*.45;lookAtPoint(letter.position);caption('창문에 붙은 편지를 눌러 읽어보세요.');}else if(detail.type==='vader'&&vader){targetEye.x=bus.seats[seatIndex].position[0]<0?-.12:.12;lookAtPoint(vader.getLookTarget());caption('교통카드는 제대로 찍고 탔네요.');}else{lookAtPoint(catCloud.position);caption('저 구름도 잠깐 쉬고 있는 것 같아요.');}}
+ function initializeAudio(){if(audio)return audio;const Context=window.AudioContext||window.webkitAudioContext;if(!Context)return null;const context=new Context(),master=context.createGain();master.gain.value=.65;master.connect(context.destination);const buffer=context.createBuffer(1,context.sampleRate*2,context.sampleRate),data=buffer.getChannelData(0);let v=0;for(let i=0;i<data.length;i++){v=(v+(Math.random()*2-1)*.04)/1.025;data[i]=v;}const noise=context.createBufferSource();noise.buffer=buffer;noise.loop=true;const filter=context.createBiquadFilter();filter.type='lowpass';filter.frequency.value=230;const gain=context.createGain();gain.gain.value=0;noise.connect(filter);filter.connect(gain);gain.connect(master);noise.start();audio={context,master,engine:gain};return audio;}
+ function setSound(value,announceOnEnable=true){
+  const previouslyEnabled=soundEnabled;soundEnabled=!!value;
+  if(!soundEnabled&&cabinSounds)cabinSounds.stopAll();if(!soundEnabled&&generatedSounds)generatedSounds.stopAll();
+  const a=soundEnabled?initializeAudio():audio;
+  if(a){if(soundEnabled)a.context.resume().catch(()=>{});a.master.gain.setTargetAtTime(soundEnabled?.65:0,a.context.currentTime,.15);}
+  if(soundEnabled&&generatedSounds)generatedSounds.preload();
+  if(broadcasts){broadcasts.setEnabled(soundEnabled);if(soundEnabled){if(broadcasts.preload)broadcasts.preload().catch(()=>{});if(announceOnEnable&&!previouslyEnabled&&started&&!onFoot&&!paused)broadcasts.playAnnouncement();}}
+  updateAudioOptions();$('#sound-button').setAttribute('aria-pressed',String(soundEnabled));$('#sound-button span').textContent=soundEnabled?'소리 켜짐':'소리 꺼짐';$('#sound-button').title=soundEnabled?'모든 소리 끄기':'버스와 작은 사건의 소리 켜기';
+  $('#sound-icon').innerHTML=soundEnabled?'<path d="m11 4-6 5H2v6h3l6 5V4ZM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>':'<path d="m11 4-6 5H2v6h3l6 5V4ZM16 9l5 6M21 9l-5 6"/>';
+ }
  function playSound(kind){if(!soundEnabled||!audio||paused)return;if(generatedSounds&&generatedSounds.play(kind==='door'?'doorOpen':kind))return;if(kind==='bell'){if(cabinSounds)cabinSounds.ringStopBell();return;}if(kind==='breath'||kind==='vader'){if(cabinSounds)cabinSounds.playVaderBreath();return;}const c=audio.context,now=c.currentTime;const tone=(frequency,at,length,volume,type)=>{const oscillator=c.createOscillator(),gain=c.createGain();oscillator.type=type||'sine';oscillator.frequency.setValueAtTime(frequency,now+at);gain.gain.setValueAtTime(.001,now+at);gain.gain.exponentialRampToValueAtTime(Math.max(.001,volume*soundLevels.event),now+at+.012);gain.gain.exponentialRampToValueAtTime(.001,now+at+length);oscillator.connect(gain);gain.connect(audio.master);oscillator.start(now+at);oscillator.stop(now+at+length+.02);return oscillator;};if(kind==='tap'){tone(730,0,.08,.23,'triangle');tone(910,.23,.075,.18,'triangle');}else if(kind==='meow'){const o=tone(620,0,.52,.1,'triangle');o.frequency.exponentialRampToValueAtTime(900,now+.16);o.frequency.exponentialRampToValueAtTime(430,now+.5);}else if(kind==='announcement'){tone(523,0,.2,.08);tone(659,.16,.23,.07);tone(784,.32,.32,.055);}else if(kind==='door'||kind==='doorOpen'||kind==='doorClose'){const buffer=c.createBuffer(1,Math.floor(c.sampleRate*.6),c.sampleRate),d=buffer.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);const source=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();source.buffer=buffer;filter.type='bandpass';filter.frequency.value=1200;gain.gain.value=.07*soundLevels.engine;source.connect(filter);filter.connect(gain);gain.connect(audio.master);source.start();source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};}else{tone(660,0,.3,.1);tone(830,.18,.45,.07);}}
  function showBroadcastCaption(detail){const box=$('#broadcast-caption');const text=detail&&detail.text||'';box.hidden=!text;document.body.classList.toggle('is-broadcasting',!!text);$('#broadcast-kind').textContent=(detail&&detail.kind==='advertisement'?'실내 광고':detail&&detail.kind==='notice'?'차내 안내':'정류장 안내')+' · 재현 음성';$('#broadcast-text').textContent=text;}
- function updateAudioOptions(){const el=$('#audio-status');if(!el)return;const voice=broadcasts?broadcasts.getVoiceStatus():{available:false};let text='방송 대기 중';if(!soundEnabled)text='소리를 켜면 안내방송이 시작돼요.';else if(broadcastState.status==='voice-unavailable')text='한국어 음성을 사용할 수 없어 자막으로 안내하고 있어요.';else if(broadcastState.playing)text=(broadcastState.kind==='advertisement'?'광고':broadcastState.kind==='notice'?'차내 안내':'정류장 안내')+' 재생 중'+(broadcastState.voiceName?' · '+broadcastState.voiceName:'');else if(broadcastState.paused||paused)text='방송을 잠시 멈췄어요.';else if(onFoot)text='다시 탑승하면 방송이 이어집니다.';else if(broadcastState.status==='loading-voice')text='한국어 음성을 준비하고 있어요.';else if(window.Bus108AudioManifest&&window.Bus108AudioManifest.audioAvailable)text='방송 대기 중 · ElevenLabs 음원';else if(voice.available)text='방송 대기 중 · '+voice.name;el.textContent=text;el.dataset.status=broadcastState.status||'off';}
- function appendAudioOptions(body){const section=document.createElement('section');section.className='audio-options';section.innerHTML='<h3>버스 안의 소리</h3><div class="option-row"><span>전체 소리</span><button id="audio-master"></button></div><p id="audio-status" class="audio-status" role="status"></p><div id="audio-sliders"></div><div class="audio-preview"><button id="preview-announcement">안내방송 들어보기</button><button id="preview-advertisement">광고 들어보기</button><button id="preview-stop-bell">하차벨 들어보기</button><button id="preview-card">교통카드 소리</button><button id="preview-cat">고양이 소리</button></div><p class="audio-source">안내방송·광고·실내 소리는 ElevenLabs로 새로 제작했습니다. 실제 대전 버스 녹음이 아닌 체험용 음원입니다.</p>';body.insertBefore(section,Array.from(body.children).find(element=>element.tagName==='H3')||null);const master=$('#audio-master');const refresh=()=>{master.textContent=soundEnabled?'켜짐':'꺼짐';master.setAttribute('aria-pressed',String(soundEnabled));};master.onclick=()=>{setSound(!soundEnabled);refresh();};refresh();const labels={announcement:'정류장 안내',advertisement:'광고 방송',engine:'주행·문 소리',event:'작은 사건 소리',stop:'하차벨'};Object.entries(labels).forEach(([channel,label])=>{const row=document.createElement('div');row.className='option-row';const name=document.createElement('label');name.htmlFor='volume-'+channel;name.textContent=label;const input=document.createElement('input');input.id='volume-'+channel;input.className='audio-volume';input.type='range';input.min='0';input.max='100';input.step='1';input.value=String(Math.round(soundLevels[channel]*100));const value=document.createElement('output');value.className='audio-value';value.htmlFor=input.id;value.textContent=input.value+'%';input.oninput=()=>{soundLevels[channel]=Number(input.value)/100;value.textContent=input.value+'%';if(broadcasts&&['announcement','advertisement'].includes(channel))broadcasts.setVolume(channel,soundLevels[channel]);};row.append(name,input,value);$('#audio-sliders').appendChild(row);});$('#preview-announcement').onclick=()=>{setSound(true);refresh();if(broadcasts)broadcasts.playAnnouncement();};$('#preview-advertisement').onclick=()=>{setSound(true);refresh();if(broadcasts)broadcasts.playAdvertisement();};$('#preview-stop-bell').onclick=()=>{setSound(true);refresh();playSound('bell');};$('#preview-card').onclick=()=>{setSound(true);refresh();playSound('card');};$('#preview-cat').onclick=()=>{setSound(true);refresh();playSound('meow');};updateAudioOptions();}
+ function updateAudioOptions(){
+  const el=$('#audio-status');if(!el)return;let text='안내 음원을 준비하고 있어요.';
+  const speech=broadcastState.clipAssets||(broadcasts&&broadcasts.getState().clipAssets),effects=generatedSounds&&generatedSounds.getState().assets;
+  if(!soundEnabled)text='소리를 켜면 안내방송이 시작돼요.';
+  else if(broadcastState.paused||paused)text='방송을 잠시 멈췄어요.';
+  else if(onFoot)text='다시 탑승하면 방송이 이어집니다.';
+  else if(broadcastState.playing){const kind=broadcastState.kind==='advertisement'?'광고':broadcastState.kind==='notice'?'차내 안내':'정류장 안내';text=kind+' 재생 중 · '+(broadcastState.source==='clip'?'ElevenLabs · Anna Kim':broadcastState.source==='browser-speech'?'기기 대체 음성':broadcastState.voiceName||'음원');}
+  else if(broadcastState.status==='voice-unavailable')text='음성을 재생할 수 없어 자막으로 안내하고 있어요.';
+  else if(broadcastState.error&&speech&&speech.fallbackCount)text=broadcastState.error;
+  else if(speech&&speech.loading)text='ElevenLabs 안내 음원을 불러오는 중이에요.';
+  else if(speech&&speech.ready)text='ElevenLabs 안내 음원 준비됨 · 다음 방송을 기다려요.';
+  el.textContent=text;el.dataset.status=broadcastState.status||'off';el.dataset.source=broadcastState.source||broadcastState.lastPlaybackSource||'';
+  const files=$('#audio-files-status');if(files){const s=speech||{ready:0,total:7,failed:0},e=effects||{ready:0,total:11,failed:0};files.textContent='안내·광고 '+s.ready+'/'+s.total+'개 · 효과음 '+e.ready+'/'+e.total+'개 준비'+((s.failed||e.failed)?' · 일부 음원을 불러오지 못했어요.':'');}
+  if(broadcastState.playing&&broadcastState.source==='clip')$('#broadcast-kind').textContent=(broadcastState.kind==='advertisement'?'실내 광고':broadcastState.kind==='notice'?'차내 안내':'정류장 안내')+' · ElevenLabs 재현 음원';
+ }
+ function appendAudioOptions(body){const section=document.createElement('section');section.className='audio-options';section.innerHTML='<h3>버스 안의 소리</h3><div class="option-row"><span>전체 소리</span><button id="audio-master"></button></div><p id="audio-status" class="audio-status" role="status"></p><p id="audio-files-status" class="audio-files-status"></p><div id="audio-sliders"></div><div class="audio-preview"><button id="preview-announcement">안내방송 들어보기</button><button id="preview-advertisement">광고 들어보기</button><button id="preview-stop-bell">하차벨 들어보기</button><button id="preview-card">교통카드 소리</button><button id="preview-cat">고양이 소리</button></div><p class="audio-source">안내방송·광고·실내 소리는 ElevenLabs로 새로 제작했습니다. 실제 대전 버스 녹음이 아닌 체험용 음원입니다.</p>';body.insertBefore(section,Array.from(body.children).find(element=>element.tagName==='H3')||null);const master=$('#audio-master');const refresh=()=>{master.textContent=soundEnabled?'켜짐':'꺼짐';master.setAttribute('aria-pressed',String(soundEnabled));};master.onclick=()=>{setSound(!soundEnabled);refresh();};refresh();const labels={announcement:'정류장 안내',advertisement:'광고 방송',engine:'주행·문 소리',event:'작은 사건 소리',stop:'하차벨'};Object.entries(labels).forEach(([channel,label])=>{const row=document.createElement('div');row.className='option-row';const name=document.createElement('label');name.htmlFor='volume-'+channel;name.textContent=label;const input=document.createElement('input');input.id='volume-'+channel;input.className='audio-volume';input.type='range';input.min='0';input.max='100';input.step='1';input.value=String(Math.round(soundLevels[channel]*100));const value=document.createElement('output');value.className='audio-value';value.htmlFor=input.id;value.textContent=input.value+'%';input.oninput=()=>{soundLevels[channel]=Number(input.value)/100;value.textContent=input.value+'%';if(broadcasts&&['announcement','advertisement'].includes(channel))broadcasts.setVolume(channel,soundLevels[channel]);};row.append(name,input,value);$('#audio-sliders').appendChild(row);});$('#preview-announcement').onclick=()=>{setSound(true,false);refresh();if(broadcasts)broadcasts.playAnnouncement();};$('#preview-advertisement').onclick=()=>{setSound(true,false);refresh();if(broadcasts)broadcasts.playAdvertisement();};$('#preview-stop-bell').onclick=()=>{setSound(true,false);refresh();playSound('bell');};$('#preview-card').onclick=()=>{setSound(true,false);refresh();playSound('card');};$('#preview-cat').onclick=()=>{setSound(true,false);refresh();playSound('meow');};updateAudioOptions();}
  function createPost(){target=new THREE.WebGLRenderTarget(640,360,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,format:THREE.RGBAFormat});postScene=new THREE.Scene();postCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);postMaterial=new THREE.ShaderMaterial({uniforms:{image:{value:target.texture},pixel:{value:1}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',fragmentShader:`precision mediump float;uniform sampler2D image;uniform float pixel;varying vec2 vUv;
 float bayer(vec2 p){vec2 q=mod(floor(p),4.0);float a=mod(q.x,2.0)*2.0+mod(q.y,2.0)*3.0; a=mod(a,4.0);float b=mod(floor(q.x/2.0)*2.0+floor(q.y/2.0)*3.0,4.0);return (a*4.0+b)/16.0-.5;}
 void main(){vec3 c=texture2D(image,vUv).rgb;float d=bayer(gl_FragCoord.xy)*.6;vec3 quantized=floor(c*31.0+d+.5)/31.0;c=mix(c,quantized,pixel);vec2 center=vUv-.5;c*=1.0-dot(center,center)*.17;gl_FragColor=vec4(c,1.0);}`});postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMaterial));}
  function resize(){if(!renderer)return;const w=innerWidth,h=innerHeight,scale=pixelStyle?Math.min(1,700/w,500/h):Math.min(1,1200/w,850/h);renderer.setSize(w,h,false);target.setSize(Math.max(1,Math.floor(w*scale)),Math.max(1,Math.floor(h*scale)));camera.aspect=w/h;camera.updateProjectionMatrix();}
- function setAtmosphere(value){atmosphere=palette[value]?value:'afternoon';const p=palette[atmosphere];scene.background.set(p.sky);scene.fog.color.set(p.fog);hemi.intensity=p.hemi;sun.color.set(p.sun);sun.intensity=p.sunPower;cabinLight.intensity=atmosphere==='night'?.72:.35;}
- function openDrawer(kind){prevFocus=document.activeElement;drawerType=kind;const body=$('#drawer-body');body.replaceChildren();$('#drawer-overlay').hidden=false;keys={};if(kind==='seats'){
-  $('#drawer-title').textContent='어느 자리에 앉을까요?';body.innerHTML='<div class="choice-grid"></div><p class="muted">자리마다 보이는 대전이 조금씩 달라요.</p>';const grid=body.querySelector('.choice-grid');bus.seats.forEach((seat,i)=>{const button=document.createElement('button');button.className='choice'+(seatIndex===i?' active':'');button.textContent=seat.label;const small=document.createElement('small');small.textContent=i===5?'조금 높은 자리':'창밖도, 통로도 자유롭게';button.appendChild(small);button.onclick=()=>{if(onFoot)boardAgain();seatIndex=i;targetEye.fromArray(seat.position);targetYaw=seat.yaw;targetPitch=seat.pitch;lookFollow=null;positionLetter();noteLabel();closeDrawer();};grid.appendChild(button);});
+ function setAtmosphere(value){atmosphere=palette[value]?value:'afternoon';const p=palette[atmosphere];scene.background.set(p.sky);scene.fog.color.set(p.fog);hemi.intensity=p.hemi;sun.color.set(p.sun);sun.intensity=p.sunPower;cabinLight.intensity=atmosphere==='night'?.72:.35;if(winterSnow)winterSnow.visible=atmosphere==='rain';}
+ function openDrawer(kind){hovered=null;$('#interaction').hidden=true;canvas.style.cursor='grab';prevFocus=document.activeElement;drawerType=kind;const body=$('#drawer-body');body.replaceChildren();$('#drawer-overlay').hidden=false;keys={};if(kind==='seats'){
+  $('#drawer-title').textContent='어느 자리에 앉을까요?';body.innerHTML='<div class="choice-grid"></div><p class="muted">자리마다 보이는 대전이 조금씩 달라요.</p>';const grid=body.querySelector('.choice-grid');bus.seats.forEach((seat,i)=>{const button=document.createElement('button');button.className='choice'+(seatIndex===i?' active':'');button.textContent=seat.label;const small=document.createElement('small');small.textContent=(seat.categoryLabel||'일반석')+(i===5?' · 조금 높은 자리':'');button.dataset.seatCategory=seat.category||'general';button.appendChild(small);button.onclick=()=>{if(onFoot)boardAgain();seatIndex=i;targetEye.fromArray(seat.position);targetYaw=seat.yaw;targetPitch=seat.pitch;lookFollow=null;positionLetter();noteLabel();closeDrawer();};grid.appendChild(button);});
  }else if(kind==='route'){
   $('#drawer-title').textContent='지금 지나는 길';appendRouteOverview(body);
  }else if(kind==='letter'){
   $('#drawer-title').textContent='창문에 붙어 있던 편지';body.innerHTML='<div class="letter-paper"><span class="letter-stamp">행운 우편 · 108번</span><p>이 편지는 아주 느린 버스를 타고<br>당신에게 도착했습니다.</p><p>오늘의 행운은<br>잠깐 아무것도 하지 않아도 되는 시간.</p><p>답장도, 다른 사람에게 전달하는 일도<br>필요하지 않습니다.</p><p>다 읽었다면 창밖의 나무를<br>하나만 바라봐 주세요.</p></div><button class="primary" id="letter-done">주머니에 넣어두기</button>';$('#letter-done').onclick=()=>{letter.visible=false;lookFollow=null;closeDrawer();caption('편지를 조심스럽게 접어 두었습니다.');};
  }else{
-  $('#drawer-title').textContent='오늘의 작은 일들';body.innerHTML='<p>평소에는 가끔, 저절로 찾아와요.<br>지금 만나보고 싶은 일이 있다면 골라보세요.</p><button class="event-choice" data-event="cat"><span>고양이와 동승하기</span><small>통로를 사뿐사뿐</small></button><button class="event-choice" data-event="letter"><span>창문의 행운 편지</span><small>톡, 톡</small></button><button class="event-choice" data-event="cloud"><span>잠깐 쉬는 구름</span><small>창밖을 보세요</small></button><button class="event-choice" data-event="vader"><span>다스베이더와 동승하기</span><small>다음 정류장의 승객</small></button><h3>머무는 분위기</h3><div class="option-row"><label for="atmosphere">창밖의 시간</label><select id="atmosphere"><option value="afternoon">늦은 오후</option><option value="rain">흐린 날</option><option value="night">조용한 밤</option></select></div><div class="option-row"><span>작은 소식 알림</span><button id="quiet-toggle"></button></div><div class="option-row"><span>화면의 픽셀 질감</span><button id="pixel-toggle"></button></div><div class="option-row"><span>버스의 흐름</span><button id="pause-toggle"></button></div><p class="about-text">대전시 108번 경로와 실제 건물·도로 배치로 만든 약 2km의 풍경입니다. 건물 외벽과 높이 일부는 단순화·추정했고, 일부 상가를 보완했습니다. 자동차·다른 버스·도로 공사·보행자·승객은 게임 속 연출입니다. 구간 끝에서는 화면이 천천히 어두워진 뒤 처음부터 이어집니다. 실시간 운행 안내와 이용자 간 채팅은 연결하지 않았습니다.</p>';
+  $('#drawer-title').textContent='오늘의 작은 일들';body.innerHTML='<p>평소에는 가끔, 저절로 찾아와요.<br>지금 만나보고 싶은 일이 있다면 골라보세요.</p><button class="event-choice" data-event="cat"><span>고양이와 동승하기</span><small>회색·검정·치즈, 무작위 손님</small></button><button class="event-choice" data-event="letter"><span>창문의 행운 편지</span><small>톡, 톡</small></button><button class="event-choice" data-event="cloud"><span>잠깐 쉬는 구름</span><small>창밖을 보세요</small></button><button class="event-choice" data-event="vader"><span>다스베이더와 동승하기</span><small>다음 정류장의 승객</small></button><h3>머무는 분위기</h3><div class="option-row"><label for="atmosphere">창밖의 시간</label><select id="atmosphere"><option value="afternoon">겨울 오후</option><option value="rain">눈발이 흩날리는 날</option><option value="night">겨울밤</option></select></div><div class="option-row"><span>작은 소식 알림</span><button id="quiet-toggle"></button></div><div class="option-row"><span>화면의 픽셀 질감</span><button id="pixel-toggle"></button></div><div class="option-row"><span>버스의 흐름</span><button id="pause-toggle"></button></div><p class="about-text">대전시 108번 경로와 실제 건물·도로 배치로 만든 약 2km의 풍경입니다. 건물 외벽과 높이 일부는 단순화·추정했고, 일부 상가를 보완했습니다. 자동차·다른 버스·도로 공사·보행자·승객은 게임 속 연출입니다. 구간 끝에서는 화면이 천천히 어두워진 뒤 처음부터 이어집니다. 실시간 운행 안내와 이용자 간 채팅은 연결하지 않았습니다.</p>';
   body.querySelectorAll('[data-event]').forEach(b=>b.onclick=()=>{if(onFoot)boardAgain();const type=b.dataset.event;closeDrawer();events.trigger(type);if(type==='vader'&&events.getState().active?.type!=='vader')caption('다음 정류장에서 낯익은 승객이 기다리고 있어요.');});$('#atmosphere').value=atmosphere;$('#atmosphere').onchange=e=>setAtmosphere(e.target.value);const q=$('#quiet-toggle'),p=$('#pixel-toggle'),pause=$('#pause-toggle');function refresh(){q.textContent=quiet?'꺼짐':'켜짐';q.setAttribute('aria-pressed',String(!quiet));p.textContent=pixelStyle?'PS1':'부드럽게';p.setAttribute('aria-pressed',String(pixelStyle));pause.textContent=paused?'다시 흐르기':'잠시 멈추기';}q.onclick=()=>{quiet=!quiet;events.setQuiet(quiet);refresh();};p.onclick=()=>{pixelStyle=!pixelStyle;postMaterial.uniforms.pixel.value=pixelStyle?1:0;resize();refresh();};pause.onclick=()=>{paused=!paused;if(paused&&cabinSounds)cabinSounds.stopAll();if(paused&&generatedSounds)generatedSounds.stopAll();events.setPaused(paused||onFoot);if(broadcasts)broadcasts.setPaused(paused);refresh();};refresh();
  }
  if(kind==='events')appendAudioOptions(body);$('#drawer-close').focus({preventScroll:true});
  }
  function closeDrawer(){$('#drawer-overlay').hidden=true;drawerType='';if(prevFocus&&prevFocus.isConnected)prevFocus.focus({preventScroll:true});prevFocus=null;}
- function boardAgain(){lastHud=-1;if(ride)ride.resume();canvas.focus({preventScroll:true});onFoot=false;walkAge=0;bus.group.position.set(0,0,0);targetEye.fromArray(bus.seats[seatIndex].position);eye.copy(targetEye);targetYaw=bus.seats[seatIndex].yaw;targetPitch=bus.seats[seatIndex].pitch;events.setPaused(paused);if(broadcasts)broadcasts.setOnFoot(false);lookFollow=null;$('#stop-button span').textContent='잠깐 내리기';$('#hint').textContent='드래그로 둘러보기 · 좌석을 바꿔 다른 풍경을 만나세요';noteLabel();caption('108번이 다시 출발합니다.');}
- function stepOutside(){if(onFoot){boardAgain();return;}onFoot=true;lastHud=-1;if(cabinSounds)cabinSounds.stopAll('breath');if(generatedSounds)generatedSounds.stopAll('breath');walkBounds=world.getWalkBounds();canvas.focus({preventScroll:true});walkAge=0;keys={};events.setPaused(true);if(broadcasts)broadcasts.setOnFoot(true);lookFollow=null;targetEye.fromArray(walkBounds.spawn);eye.copy(targetEye);targetYaw=-Math.PI/2;cameraYaw=targetYaw;targetPitch=-.02;cameraPitch=targetPitch;$('#stop-button span').textContent='다시 타기';$('#hint').textContent='WASD로 걷기 · 드래그로 둘러보기 · 다시 타기로 108번에 돌아오기';noteLabel();caption((rideState.currentStop?rideState.currentStop.name+' 정류장입니다. ':'')+'잠깐 걷는 동안 108번이 기다려요.');}
+ function boardAgain(){lastHud=-1;if(ride)ride.resume();canvas.focus({preventScroll:true});onFoot=false;$('#walk-panel').hidden=true;walkAge=0;bus.group.position.set(0,0,0);targetEye.fromArray(bus.seats[seatIndex].position);eye.copy(targetEye);targetYaw=bus.seats[seatIndex].yaw;targetPitch=bus.seats[seatIndex].pitch;events.setPaused(paused);if(broadcasts)broadcasts.setOnFoot(false);lookFollow=null;$('#stop-button span').textContent='잠깐 내리기';$('#hint').textContent='드래그로 둘러보기 · 좌석을 바꿔 다른 풍경을 만나세요';noteLabel();caption('108번이 다시 출발합니다.');}
+ function stepOutside(){if(onFoot){boardAgain();return;}onFoot=true;$('#walk-panel').hidden=false;lastHud=-1;if(cabinSounds)cabinSounds.stopAll('breath');if(generatedSounds)generatedSounds.stopAll('breath');walkBounds=world.getWalkBounds();canvas.focus({preventScroll:true});walkAge=0;keys={};events.setPaused(true);if(broadcasts)broadcasts.setOnFoot(true);lookFollow=null;targetEye.fromArray(walkBounds.spawn);eye.copy(targetEye);targetYaw=Number.isFinite(walkBounds.yaw)?walkBounds.yaw:0;cameraYaw=targetYaw;targetPitch=-.02;cameraPitch=targetPitch;$('#stop-button span').textContent='다시 타기';$('#hint').textContent='WASD · 방향키로 걷기 · 드래그로 둘러보기 · 다시 타기로 돌아오기';noteLabel();caption((rideState.currentStop?rideState.currentStop.name+' 정류장입니다. ':'')+'잠깐 걷는 동안 108번이 기다려요.');}
  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let hovered=null;
- function pick(clientX,clientY){mouse.set(clientX/innerWidth*2-1,-clientY/innerHeight*2+1);ray.setFromCamera(mouse,camera);const candidates=[cat,letter,catCloud,vader&&vader.group].filter(Boolean).filter(o=>o.visible);const hits=ray.intersectObjects(candidates,true);if(!hits.length)return null;const hit=hits[0];if(hit.object.userData.kind==='cloud')return 'cloud';if(hit.distance>5)return null;return hit.object.userData.kind;}
- function interact(type){if(type==='cat'){playSound('meow');caption('“이 자리, 같이 앉아도 되나요?”');}else if(type==='letter'){openDrawer('letter');}else if(type==='cloud'){caption('구름이 하품을 한 것 같아요.');}else if(type==='vader'){caption('“오늘은 은하계도 잠깐 쉬는 날입니다.”');}}
+ function pick(clientX,clientY){mouse.set(clientX/innerWidth*2-1,-clientY/innerHeight*2+1);ray.setFromCamera(mouse,camera);const candidates=[cat,letter,catCloud,vader&&vader.group,...(!onFoot?(bus.stopButtons||[]):[])].filter(Boolean).filter(o=>o.visible);const hits=ray.intersectObjects(candidates,true);if(!hits.length)return null;const hit=hits[0];if(hit.object.userData.kind==='cloud')return 'cloud';if(hit.object.userData.kind==='stopBell')return hit.distance<=2.7?'stopBell':null;if(hit.distance>5)return null;return hit.object.userData.kind;}
+ function interact(type){if(type==='stopBell'){pressCabinBell();}else if(type==='cat'){playSound('meow');caption('“이 자리, 같이 앉아도 되나요?”');}else if(type==='letter'){openDrawer('letter');}else if(type==='cloud'){caption('구름이 하품을 한 것 같아요.');}else if(type==='vader'){caption('“오늘은 은하계도 잠깐 쉬는 날입니다.”');}}
  function setupControls(){
   $('#board-button').disabled=false;$('#board-button').removeAttribute('aria-busy');$('#board-button').textContent='소리와 함께 타기';$('#board-quiet').disabled=false;
   $('#board-button').onclick=()=>{started=true;$('#welcome').hidden=true;canvas.focus();setSound(true);caption('108번에 오신 걸 환영해요.',4);};$('#board-quiet').onclick=()=>{started=true;$('#welcome').hidden=true;canvas.focus();setSound(false);caption('조용히 풍경을 즐겨보세요.',4);};$('#look-window').onclick=()=>{lookFollow=null;if(!onFoot)targetEye.fromArray(bus.seats[seatIndex].position);targetYaw=onFoot?Math.PI/2:(bus.seats[seatIndex].position[0]<0?Math.PI/2:-Math.PI/2);targetPitch=-.04;};$('#look-front').onclick=()=>{lookFollow=null;if(!onFoot)targetEye.fromArray(bus.seats[seatIndex].position);targetYaw=0;targetPitch=-.025;};$('#seat-button').onclick=()=>openDrawer('seats');$('#more-button').onclick=()=>openDrawer('events');$('#sound-button').onclick=()=>setSound(!soundEnabled);$('#stop-button').onclick=requestAlighting;$('#route-button').onclick=()=>openDrawer('route');$('#drawer-close').onclick=closeDrawer;$('#drawer-overlay').onclick=e=>{if(e.target===$('#drawer-overlay'))closeDrawer();};$('#reload-button').onclick=()=>location.reload();
   $('#drawer').addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();e.preventDefault();}if(e.key==='Tab'){const items=Array.from($('#drawer').querySelectorAll('button:not([disabled]),select,a[href]')).filter(o=>!o.closest('[hidden]'));if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault();}else if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault();}}e.stopPropagation();});
-  canvas.addEventListener('pointerdown',e=>{if(!started)return;pointer={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,time:performance.now(),moved:0};canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(pointer){const dx=e.clientX-pointer.lastX,dy=e.clientY-pointer.lastY;pointer.moved+=Math.hypot(dx,dy);pointer.lastX=e.clientX;pointer.lastY=e.clientY;targetYaw-=dx*.0033;targetPitch=clamp(targetPitch-dy*.0026,-.85,.55);lookFollow=null;}else if(started){hovered=pick(e.clientX,e.clientY);canvas.style.cursor=hovered?'pointer':'grab';$('#interaction').hidden=!hovered;$('#interaction-label').textContent=hovered==='cat'?'고양이에게 인사하기':hovered==='letter'?'편지 읽기':hovered==='vader'?'다스베이더에게 인사하기':'구름 바라보기';}});canvas.addEventListener('pointerup',e=>{if(pointer&&pointer.moved<7&&performance.now()-pointer.time<600){const type=pick(e.clientX,e.clientY);if(type)interact(type);}pointer=null;});canvas.addEventListener('pointercancel',()=>pointer=null);canvas.addEventListener('lostpointercapture',()=>pointer=null);
-  addEventListener('keydown',e=>{if(!started||!$('#drawer-overlay').hidden||/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName))return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;if(e.key==='Escape'){lookFollow=null;targetYaw=bus.seats[seatIndex].yaw;targetPitch=bus.seats[seatIndex].pitch;}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{keys={};pointer=null;});document.addEventListener('visibilitychange',()=>{keys={};pointer=null;});addEventListener('resize',resize);
+  canvas.addEventListener('pointerdown',e=>{if(!started)return;canvas.focus({preventScroll:true});pointer={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,time:performance.now(),moved:0};canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(pointer){const dx=e.clientX-pointer.lastX,dy=e.clientY-pointer.lastY;pointer.moved+=Math.hypot(dx,dy);pointer.lastX=e.clientX;pointer.lastY=e.clientY;targetYaw-=dx*.0033;targetPitch=clamp(targetPitch-dy*.0026,-.85,.55);lookFollow=null;}else if(started){hovered=pick(e.clientX,e.clientY);canvas.style.cursor=hovered?'pointer':'grab';$('#interaction').hidden=!hovered;$('#interaction-label').textContent=hovered==='stopBell'?'하차벨 누르기':hovered==='cat'?'고양이에게 인사하기':hovered==='letter'?'편지 읽기':hovered==='vader'?'다스베이더에게 인사하기':'구름 바라보기';}});canvas.addEventListener('pointerup',e=>{if(pointer&&pointer.moved<7&&performance.now()-pointer.time<600){const type=pick(e.clientX,e.clientY);if(type)interact(type);}pointer=null;});canvas.addEventListener('pointercancel',()=>pointer=null);canvas.addEventListener('lostpointercapture',()=>pointer=null);
+  addEventListener('keydown',e=>{const key=physicalKey(e),tag=e.target&&e.target.tagName||'',moving=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key);if(!started||!$('#drawer-overlay').hidden||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(tag)||e.target&&e.target.isContentEditable||tag==='BUTTON'&&!(onFoot&&moving))return;if(moving||key===' ')e.preventDefault();keys[key]=true;if(onFoot&&moving)canvas.focus({preventScroll:true});if(key==='escape'){lookFollow=null;targetYaw=onFoot?(Number.isFinite(walkBounds.yaw)?walkBounds.yaw:0):bus.seats[seatIndex].yaw;targetPitch=onFoot?-.02:bus.seats[seatIndex].pitch;}});addEventListener('keyup',e=>{keys[physicalKey(e)]=false;});addEventListener('blur',()=>{keys={};pointer=null;});document.addEventListener('visibilitychange',()=>{keys={};pointer=null;});addEventListener('resize',resize);
  }
  function animateActors(dt){const active=events.getState().active;if(!active)return;const a=active.age;if(active.type==='cat'){const forward=Math.sin(a*.12)>=0;cat.position.x=Math.sin(a*.7)*.09;cat.position.z=-3.5+(1-Math.cos(a*.12))*3.5;cat.rotation.y=forward?Math.PI:0;cat.position.y=.025+Math.abs(Math.sin(a*6))*.016;cat.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(a*6+i%2*Math.PI)*.25);cat.userData.tail.rotation.z=Math.sin(a*1.7)*.2;cat.userData.head.rotation.y=Math.sin(a*.8)*.12;if(a>=catMeowAt){catMeowAt=a+20;if(!quiet)playSound('meow');}}else if(active.type==='letter'){letter.rotation.z=Math.sin(a*1.5)*.025-.05;}else if(active.type==='vader'&&vader){vader.update(a);if(a>=vaderBreathAt){vaderBreathAt=a+8;if(!quiet)playSound('breath');}}else{catCloud.position.z=-34+Math.sin(a*.05)*5;catCloud.position.y=19+Math.sin(a*.3)*.4;}}
- function updateCamera(dt){const k=reducedMotion?1:1-Math.exp(-dt*7);if(onFoot&&$('#drawer-overlay').hidden){const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),right=(keys.d?1:0)-(keys.a?1:0);const speed=dt*2.4;const next=world.constrainWalk(targetEye.x+(-Math.sin(cameraYaw)*forward+Math.cos(cameraYaw)*right)*speed,targetEye.z+(-Math.cos(cameraYaw)*forward-Math.sin(cameraYaw)*right)*speed);targetEye.x=next.x;targetEye.z=next.z;}else if(!onFoot){if(keys.arrowleft||keys.a)targetYaw+=dt*.8;if(keys.arrowright||keys.d)targetYaw-=dt*.8;if(keys.arrowup||keys.w)targetPitch=clamp(targetPitch+dt*.5,-.85,.55);if(keys.arrowdown||keys.s)targetPitch=clamp(targetPitch-dt*.5,-.85,.55);}if(lookFollow==='cat'&&cat.visible)lookAtPoint(cat.position.clone().add(new THREE.Vector3(0,.4,0)));else if(lookFollow==='letter'&&letter.visible)lookAtPoint(letter.position);else if(lookFollow==='cloud'&&catCloud.visible)lookAtPoint(catCloud.position);else if(lookFollow==='vader'&&vader&&vader.group.visible)lookAtPoint(vader.getLookTarget());eye.lerp(targetEye,k);let delta=(targetYaw-cameraYaw+Math.PI)%(Math.PI*2);if(delta<0)delta+=Math.PI*2;delta-=Math.PI;cameraYaw+=delta*k;cameraPitch=lerp(cameraPitch,targetPitch,k);camera.position.copy(eye);if(started&&!paused&&!onFoot&&!reducedMotion)camera.position.y+=Math.sin(elapsed*1.6)*.003;camera.rotation.set(cameraPitch,cameraYaw,0,'YXZ');}
- function frame(now){requestAnimationFrame(frame);const seconds=now/1000;if(frame.last!==undefined&&seconds-frame.last<1/32)return;const dt=frame.last===undefined?0:Math.min(.1,seconds-frame.last);frame.last=seconds;
-  if(started&&!paused){elapsed+=dt;if(onFoot)walkAge+=dt;events.update(dt);animateActors(dt);}const boardingEvent=events.getState().active;const workLimit=workZones.reduce((limit,zone)=>travel>=zone.start-45&&travel<=zone.end+15?Math.min(limit,zone.speedLimit||4.5):limit,8.3);rideState=ride.update(started?dt:0,{paused:paused||!!passengerService&&passengerService.isBusy()||!!boardingEvent&&boardingEvent.type==='vader'&&boardingEvent.age<4,onFoot,speedLimit:workLimit});travel=rideState.distance;world.update(paused?0:dt,travel,palette[atmosphere].hour);const cityFrame={pose:world.sampleRoute(travel),travel,playerSpeed:rideState.speed,paused:paused||!started,hour:palette[atmosphere].hour,constructionZones:workZones};urbanTraffic.update(paused||!started?0:dt,cityFrame);roadworks.update(paused||!started?0:dt,cityFrame);urbanFrontage.update(paused||!started?0:dt,cityFrame);streetPedestrians.update(dt,cityFrame);cabinPassengers.update(dt,{elapsed,paused:paused||!started,onFoot,playerSeatIndex:seatIndex});const service=passengerService.update(dt,{...cityFrame,rideState,elapsed,onFoot,vaderActive:boardingEvent&&boardingEvent.type==='vader'?boardingEvent:null,catActive:!!boardingEvent&&boardingEvent.type==='cat'});for(const scan of service.cardTapEvents||[]){playSound('card');const indicator=cardReaderLights[scan.direction];if(indicator)indicator.userData.until=elapsed+.55;}for(const indicator of Object.values(cardReaderLights))indicator.visible=elapsed<indicator.userData.until;if(service.justFinished)ride.resume();const nearbyWork=workZones.find(zone=>travel>=zone.start-45&&travel<=zone.end+15);if(started&&!onFoot&&nearbyWork&&lastWorkZone!==nearbyWork.id){lastWorkZone=nearbyWork.id;caption((nearbyWork.lateralOffset>=0?'오른쪽':'왼쪽')+'에서 도로를 보수하고 있어요. 천천히 지나갑니다.',5);}bus.group.position.z=0;$('#route-transition').style.opacity=String(rideState.fade);if(rideState.justRestarted){announcedStopIndex=0;lastWorkZone='';if(broadcasts)broadcasts.stop();caption('월평역에서 이 길을 다시 천천히 지나갑니다.');}if(rideState.shouldAlight)stepOutside();if(rideState.justArrived){if(!onFoot)caption(rideState.currentStop.name+' · 잠시 정차합니다.',3);}if(rideState.phase!=='stopped'&&!onFoot)$('#stop-button span').textContent=rideState.requested?'하차 예약 취소':'잠깐 내리기';
+ function updateCamera(dt){const k=reducedMotion?1:1-Math.exp(-dt*7);if(onFoot&&!paused&&$('#drawer-overlay').hidden){const {forward,right}=walkInput(keys);const speed=dt*2.4;const next=world.constrainWalk(targetEye.x+(-Math.sin(cameraYaw)*forward+Math.cos(cameraYaw)*right)*speed,targetEye.z+(-Math.cos(cameraYaw)*forward-Math.sin(cameraYaw)*right)*speed);targetEye.x=next.x;targetEye.z=next.z;}if(onFoot&&walkBounds)$('#walk-distance').textContent='정류장에서 '+Math.round(Math.hypot(targetEye.x-walkBounds.spawn[0],targetEye.z-walkBounds.spawn[2]))+'m';if(!onFoot){if(keys.arrowleft||keys.a)targetYaw+=dt*.8;if(keys.arrowright||keys.d)targetYaw-=dt*.8;if(keys.arrowup||keys.w)targetPitch=clamp(targetPitch+dt*.5,-.85,.55);if(keys.arrowdown||keys.s)targetPitch=clamp(targetPitch-dt*.5,-.85,.55);}if(lookFollow==='cat'&&cat.visible)lookAtPoint(cat.position.clone().add(new THREE.Vector3(0,.4,0)));else if(lookFollow==='letter'&&letter.visible)lookAtPoint(letter.position);else if(lookFollow==='cloud'&&catCloud.visible)lookAtPoint(catCloud.position);else if(lookFollow==='vader'&&vader&&vader.group.visible)lookAtPoint(vader.getLookTarget());eye.lerp(targetEye,k);let delta=(targetYaw-cameraYaw+Math.PI)%(Math.PI*2);if(delta<0)delta+=Math.PI*2;delta-=Math.PI;cameraYaw+=delta*k;cameraPitch=lerp(cameraPitch,targetPitch,k);camera.position.copy(eye);if(started&&!paused&&!onFoot&&!reducedMotion)camera.position.y+=Math.sin(elapsed*1.6)*.003;camera.rotation.set(cameraPitch,cameraYaw,0,'YXZ');}
+ function frame(now){requestAnimationFrame(frame);const seconds=now/1000;if(frame.last!==undefined&&seconds-frame.last<1/32)return;const wallDt=frame.last===undefined?0:Math.max(0,seconds-frame.last),dt=Math.min(.1,wallDt);frame.last=seconds;
+  if(started&&!paused){elapsed+=dt;if(onFoot)walkAge+=dt;events.update(dt);animateActors(dt);updateWinterSnow(dt);}const boardingEvent=events.getState().active;const workLimit=workZones.reduce((limit,zone)=>travel>=zone.start-45&&travel<=zone.end+15?Math.min(limit,zone.speedLimit||4.5):limit,8.3);rideState=ride.update(started?dt:0,{paused:paused||!!passengerService&&passengerService.isBusy()||!!boardingEvent&&boardingEvent.type==='vader'&&boardingEvent.age<4,onFoot,speedLimit:workLimit});travel=rideState.distance;world.update(paused?0:dt,travel,palette[atmosphere].hour);const cityFrame={pose:world.sampleRoute(travel),travel,playerSpeed:rideState.speed,paused:paused||!started,hour:palette[atmosphere].hour,constructionZones:workZones};urbanTraffic.update(paused||!started?0:dt,cityFrame);roadworks.update(paused||!started?0:dt,cityFrame);urbanFrontage.update(paused||!started?0:dt,cityFrame);streetPedestrians.update(dt,cityFrame);cabinPassengers.update(dt,{elapsed,paused:paused||!started,onFoot,playerSeatIndex:seatIndex});const service=passengerService.update(dt,{...cityFrame,rideState,elapsed,onFoot,vaderActive:boardingEvent&&boardingEvent.type==='vader'?boardingEvent:null,catActive:!!boardingEvent&&boardingEvent.type==='cat'});for(const scan of service.cardTapEvents||[]){playSound('card');const indicator=cardReaderLights[scan.direction];if(indicator)indicator.userData.until=elapsed+.55;}for(const indicator of Object.values(cardReaderLights))indicator.visible=elapsed<indicator.userData.until;if(service.justFinished)ride.resume();const nearbyWork=workZones.find(zone=>travel>=zone.start-45&&travel<=zone.end+15);if(started&&!onFoot&&nearbyWork&&lastWorkZone!==nearbyWork.id){lastWorkZone=nearbyWork.id;caption((nearbyWork.lateralOffset>=0?'오른쪽':'왼쪽')+(nearbyWork.kind==='sidewalk-maintenance'?'에서 보도를 정비하고 있어요.':'에서 도로를 보수하고 있어요.')+' 천천히 지나갑니다.',5);}bus.group.position.z=0;$('#route-transition').style.opacity=String(rideState.fade);if(rideState.justRestarted){announcedStopIndex=0;lastWorkZone='';if(broadcasts)broadcasts.stop();caption('월평역에서 이 길을 다시 천천히 지나갑니다.');}if(rideState.shouldAlight)stepOutside();if(rideState.justArrived){if(!onFoot)caption(rideState.currentStop.name+' · 잠시 정차합니다.',3);}if(rideState.phase!=='stopped'&&!onFoot)$('#stop-button span').textContent=rideState.requested?'하차 예약 취소':'잠깐 내리기';
   const doorWanted=onFoot||rideState.phase==='stopped'||service.doorState.front||service.doorState.middle;if(started&&doorWanted!==doorSoundOpen){doorSoundOpen=doorWanted;playSound(doorWanted?'doorOpen':'doorClose');}const passenger=events.getState().active;const boarding=passenger&&passenger.type==='vader'&&passenger.age<4;doorOpen=lerp(doorOpen,onFoot||rideState.phase==='stopped'||service.doorState.middle?1:0,Math.min(1,dt*4));frontDoorOpen=lerp(frontDoorOpen,rideState.phase==='stopped'||boarding||service.doorState.front?1:0,Math.min(1,dt*4));if(bus.frontDoor&&bus.frontDoor.userData.leaves)bus.frontDoor.userData.leaves.forEach((leaf,i)=>leaf.position.z=(i===0?-1:1)*(.29+frontDoorOpen*.36));if(bus.door&&bus.door.userData.leaves)bus.door.userData.leaves.forEach((leaf,i)=>leaf.position.z=(i===0?-1:1)*(.29+doorOpen*.36));
-  $('#stop-button').setAttribute('aria-pressed',String(rideState.requested));if(stopLamp&&stopLamp.userData.active!==rideState.requested){stopLamp.userData.active=rideState.requested;stopLamp.material.map=rideState.requested?stopLamp.userData.on:stopLamp.userData.off;stopLamp.material.needsUpdate=true;}updateCamera(dt);if(captionTime>0){captionTime-=dt;if(captionTime<=0)$('#quiet-caption').classList.remove('show');}if(Math.floor(elapsed)!==lastHud){lastHud=Math.floor(elapsed);$('#next-stop').textContent=onFoot?(rideState.currentStop.name+' · 잠깐 산책'):rideState.phase==='stopped'?(rideState.currentStop.name+' · 정차 중'):rideState.nextStop?('다음 '+rideState.nextStop.name+' · '+Math.round(rideState.remainingToStop)+'m'):'확보된 풍경 구간을 지나갑니다';$('#journey-time').textContent=paused?'잠시 멈춰 있습니다':(travel/1000).toFixed(2)+' / '+(rideState.length/1000).toFixed(2)+'km · 실제 경로';if(drawerType==='route'&&$('#route-map'))Bus108RoutePanel.draw($('#route-map'),geographicData,travel);}
-  if(rideState.phase==='stopped'&&rideState.currentStop)announcedStopIndex=rideState.currentStop.index;else if(rideState.nextStop&&rideState.remainingToStop<=120)announcedStopIndex=rideState.nextStopIndex;if(broadcasts&&started){broadcasts.setPaused(paused||rideState.phase==='returning');broadcasts.update({dt,travel,elapsed,stopNames,stopIndex:announcedStopIndex});}if(audio){const engineLevel=(onFoot?.045:paused?0:.20+Math.min(1,rideState.speed/8.3)*.36)*broadcastDuck;const engineClip=generatedSounds&&generatedSounds.setEngine({level:engineLevel,speed:rideState.speed});audio.engine.gain.setTargetAtTime(engineClip?0:engineLevel*soundLevels.engine,audio.context.currentTime,.3);}renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(postScene,postCamera);
+  $('#stop-button').setAttribute('aria-pressed',String(rideState.requested));if(stopLamp&&stopLamp.userData.active!==(rideState.requested||elapsed<stopBellGlowUntil)){stopLamp.userData.active=rideState.requested||elapsed<stopBellGlowUntil;stopLamp.material.map=stopLamp.userData.active?stopLamp.userData.on:stopLamp.userData.off;stopLamp.material.needsUpdate=true;}updateCamera(dt);if(captionTime>0){captionTime-=dt;if(captionTime<=0)$('#quiet-caption').classList.remove('show');}if(Math.floor(elapsed)!==lastHud){lastHud=Math.floor(elapsed);$('#next-stop').textContent=onFoot?(rideState.currentStop.name+' · 잠깐 산책'):rideState.phase==='stopped'?(rideState.currentStop.name+' · 정차 중'):rideState.nextStop?('다음 '+rideState.nextStop.name+' · '+Math.round(rideState.remainingToStop)+'m'):'확보된 풍경 구간을 지나갑니다';$('#journey-time').textContent=paused?'잠시 멈춰 있습니다':(travel/1000).toFixed(2)+' / '+(rideState.length/1000).toFixed(2)+'km · 실제 경로';if(drawerType==='route'&&$('#route-map'))Bus108RoutePanel.draw($('#route-map'),geographicData,travel);if(drawerType==='events')updateAudioOptions();}
+  if(rideState.phase==='stopped'&&rideState.currentStop)announcedStopIndex=rideState.currentStop.index;else if(rideState.nextStop&&rideState.remainingToStop<=120)announcedStopIndex=rideState.nextStopIndex;if(broadcasts&&started){broadcasts.setPaused(paused||rideState.phase==='returning');broadcasts.update({dt,wallDt,travel,elapsed,stopNames,stopIndex:announcedStopIndex});}if(audio){const engineLevel=(onFoot?.045:paused?0:.16+Math.min(1,rideState.speed/8.3)*.22)*broadcastDuck;const engineClip=generatedSounds&&generatedSounds.setEngine({level:engineLevel,speed:rideState.speed});audio.engine.gain.setTargetAtTime(engineClip?0:engineLevel*soundLevels.engine,audio.context.currentTime,.3);}renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(postScene,postCamera);
  }
  try{
   if(!window.Bus108GeneratedSounds||!window.Bus108Person||!window.Bus108CabinPassengers||!window.Bus108StreetPedestrians||!window.Bus108BoardingPassengers||!window.Bus108UrbanTraffic||!window.Bus108Roadworks||!window.Bus108UrbanFrontage||!window.Bus108Vader||!window.Bus108CabinSounds||!window.THREE||!window.Bus108Model||!window.Bus108GeographicWorld||!window.Bus108GeographicData||!window.Bus108Ride||!window.Bus108Events)throw new Error('필요한 버스 파일을 불러오지 못했습니다.');
-  renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(1);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;
+  renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(1);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;
   scene=new THREE.Scene();scene.background=new THREE.Color(palette.afternoon.sky);scene.fog=new THREE.Fog(palette.afternoon.fog,130,520);camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.035,750);camera.rotation.order='YXZ';
   hemi=new THREE.HemisphereLight('#edf4fa','#7f8580',.82);scene.add(hemi);sun=new THREE.DirectionalLight('#fff0d4',.86);sun.position.set(-30,50,-25);scene.add(sun);cabinLight=new THREE.PointLight('#eee5bf',.35,15,1.2);cabinLight.position.set(0,2.05,1);scene.add(cabinLight);
   bus=Bus108Model.create(THREE);scene.add(bus.group);ride=Bus108Ride.create(geographicData);rideState=ride.getState();world=Bus108GeographicWorld.create(THREE,geographicData,{ambientTraffic:false});
   roadworks=Bus108Roadworks.create(THREE,geographicData,{sampleRoute:world.sampleRoute});workZones=roadworks.getZones();world.geographicRoot.add(roadworks.group);
   urbanFrontage=Bus108UrbanFrontage.create(THREE,geographicData,{sampleRoute:world.sampleRoute,excludeZones:workZones});world.geographicRoot.add(urbanFrontage.group);
-  urbanTraffic=Bus108UrbanTraffic.create(THREE,geographicData,{sampleRoute:world.sampleRoute,constructionZones:workZones});world.geographicRoot.add(urbanTraffic.group);world.group.position.y=-.28;scene.add(world.group);cabinPassengers=Bus108CabinPassengers.create(THREE,{bus});bus.group.add(cabinPassengers.group);streetPedestrians=Bus108StreetPedestrians.create(THREE,geographicData,{sampleRoute:world.sampleRoute});world.geographicRoot.add(streetPedestrians.group);passengerService=Bus108BoardingPassengers.create(THREE,geographicData,{bus,world,cabin:cabinPassengers,street:streetPedestrians});bus.group.add(passengerService.cabinGroup);world.geographicRoot.add(passengerService.streetGroup);cat=createCat();bus.group.add(cat);letter=createLetter();catCloud=createCloud();positionLetter();if(window.Bus108Vader){vader=Bus108Vader.create(THREE);bus.group.add(vader.group);}stopLamp=createStopLamp();bus.group.add(stopLamp);createCardReaderLights();if(window.Bus108CabinSounds)cabinSounds=Bus108CabinSounds.create({getAudioContext:()=>audio&&audio.context,getDestination:()=>audio&&audio.master,getEnabled:()=>soundEnabled,getVolume:kind=>kind==='stop'?soundLevels.stop:soundLevels.event});generatedSounds=Bus108GeneratedSounds.create({getManifest:()=>window.Bus108AudioManifest,getAudioContext:()=>audio&&audio.context,getDestination:()=>audio&&audio.master,getEnabled:()=>soundEnabled&&!paused,getVolume:kind=>kind==='bell'?soundLevels.stop:kind==='engine'||kind==='doorOpen'||kind==='doorClose'?soundLevels.engine:kind==='announcement'?soundLevels.announcement:soundLevels.event});attachPixelShader(bus.group);attachPixelShader(world.group);attachPixelShader(catCloud);
-  events=Bus108Events.create({canStart:type=>!(['vader','cat'].includes(type)&&passengerService.isBusy())&&(type!=='vader'||!!rideState&&rideState.phase==='stopped'),onEvent:handleEvent,onNoticeAction:inspectEvent,onSound:playSound});if(window.Bus108Announcements){broadcasts=Bus108Announcements.create({getManifest:geographicAudioManifest,getAudioContext:()=>audio&&audio.context,getDestination:()=>audio&&audio.master,onCaption:showBroadcastCaption,onDuck:value=>broadcastDuck=value,onState:state=>{broadcastState=state;updateAudioOptions();},onTone:()=>playSound('announcement')});for(const channel of ['announcement','advertisement','notice'])broadcasts.setVolume(channel,soundLevels[channel]);}createPost();setupControls();setAtmosphere(atmosphere);noteLabel();resize();camera.position.copy(eye);camera.rotation.set(cameraPitch,cameraYaw,0,'YXZ');world.update(0,0,17);window.Bus108Experience={getState:()=>({distance:travel,ride:ride.getState(),onFoot,paused,started,metadata:world.metadata,traffic:urbanTraffic.getState(),construction:roadworks.getZones(),frontage:urbanFrontage.getState(),generatedAudio:generatedSounds.getState(),people:{street:streetPedestrians.getState(),cabin:cabinPassengers.getState(),service:passengerService.getState()},camera:eye.toArray()})};requestAnimationFrame(frame);
+  urbanTraffic=Bus108UrbanTraffic.create(THREE,geographicData,{sampleRoute:world.sampleRoute,constructionZones:workZones});world.geographicRoot.add(urbanTraffic.group);world.group.position.y=-.28;scene.add(world.group);cabinPassengers=Bus108CabinPassengers.create(THREE,{bus});bus.group.add(cabinPassengers.group);streetPedestrians=Bus108StreetPedestrians.create(THREE,geographicData,{sampleRoute:world.sampleRoute});world.geographicRoot.add(streetPedestrians.group);passengerService=Bus108BoardingPassengers.create(THREE,geographicData,{bus,world,cabin:cabinPassengers,street:streetPedestrians});bus.group.add(passengerService.cabinGroup);world.geographicRoot.add(passengerService.streetGroup);cat=createCat();bus.group.add(cat);letter=createLetter();catCloud=createCloud();positionLetter();winterSnow=createWinterSnow();if(window.Bus108Vader){vader=Bus108Vader.create(THREE);bus.group.add(vader.group);}stopLamp=createStopLamp();bus.group.add(stopLamp);createCardReaderLights();if(window.Bus108CabinSounds)cabinSounds=Bus108CabinSounds.create({getAudioContext:()=>audio&&audio.context,getDestination:()=>audio&&audio.master,getEnabled:()=>soundEnabled,getVolume:kind=>kind==='stop'?soundLevels.stop:soundLevels.event});generatedSounds=Bus108GeneratedSounds.create({getManifest:()=>window.Bus108AudioManifest,getAudioContext:()=>audio&&audio.context,getDestination:()=>audio&&audio.master,getEnabled:()=>soundEnabled&&!paused,getVolume:kind=>kind==='bell'?soundLevels.stop:kind==='engine'||kind==='doorOpen'||kind==='doorClose'?soundLevels.engine:kind==='announcement'?soundLevels.announcement:soundLevels.event});attachPixelShader(bus.group);attachPixelShader(world.group);attachPixelShader(catCloud);
+  events=Bus108Events.create({canStart:type=>!(['vader','cat'].includes(type)&&passengerService.isBusy())&&(type!=='vader'||!!rideState&&rideState.phase==='stopped'),onEvent:handleEvent,onNoticeAction:inspectEvent,onSound:playSound});if(window.Bus108Announcements){broadcasts=Bus108Announcements.create({getManifest:geographicAudioManifest,getAudioContext:()=>audio&&audio.context,getDestination:()=>audio&&audio.master,onCaption:showBroadcastCaption,onDuck:value=>broadcastDuck=value,onState:state=>{broadcastState=state;updateAudioOptions();},onTone:()=>playSound('announcement')});for(const channel of ['announcement','advertisement','notice'])broadcasts.setVolume(channel,soundLevels[channel]);}createPost();setupControls();setAtmosphere(atmosphere);noteLabel();resize();camera.position.copy(eye);camera.rotation.set(cameraPitch,cameraYaw,0,'YXZ');world.update(0,0,palette[atmosphere].hour);window.Bus108Experience={getState:()=>({distance:travel,ride:ride.getState(),onFoot,paused,started,metadata:world.metadata,traffic:urbanTraffic.getState(),construction:roadworks.getZones(),frontage:urbanFrontage.getState(),generatedAudio:generatedSounds.getState(),season:'winter',cat:{coat:cat.userData.coat,label:cat.userData.coatLabel,visible:cat.visible},walk:{enabled:onFoot,position:targetEye.toArray(),bounds:walkBounds},people:{street:streetPedestrians.getState(),cabin:cabinPassengers.getState(),service:passengerService.getState()},camera:eye.toArray()})};requestAnimationFrame(frame);
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();paused=true;$('#fatal-error').hidden=false;$('#fatal-detail').textContent='그래픽 연결이 일시적으로 끊어졌습니다.';});
  }catch(error){console.error('108 prototype:',error);$('#fatal-error').hidden=false;$('#welcome').hidden=true;$('#fatal-detail').textContent=error.message;$('#reload-button').onclick=()=>location.reload();}
 })();

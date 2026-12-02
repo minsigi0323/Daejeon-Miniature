@@ -10,7 +10,7 @@ const world = scope.window.Bus108GeographicWorld.create(THREE, data, { ambientTr
 const traffic = scope.window.Bus108UrbanTraffic.create(THREE, data, { sampleRoute: world.sampleRoute });
 const ride = scope.window.Bus108Ride.create(data);
 const initial = traffic.getState();
-assert.equal(initial.vehicleCount, 56); assert.equal(traffic.metadata.busCount, 8); assert.equal(traffic.metadata.carCount, 48);
+assert.equal(initial.vehicleCount, 92); assert.equal(traffic.metadata.busCount, 12); assert.equal(traffic.metadata.carCount, 80);
 assert(initial.nearbyVehicles >= 6, 'traffic is visible around the starting bus, rather than dispersed across the city');
 assert(initial.nearbyBuses >= 1, 'a city bus is visible near the initial route');
 traffic.group.traverse(object => {

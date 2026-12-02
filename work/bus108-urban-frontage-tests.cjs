@@ -6,9 +6,9 @@ const scope={window:{},document:{createElement:()=>({getContext:()=>paint})},con
 for(const name of ['geographic-data.js','urban-frontage.js'])vm.runInContext(fs.readFileSync(path.join(base,name),'utf8'),scope,{filename:name});
 const data=scope.window.Bus108GeographicData,original=JSON.stringify(data),start=performance.now(),create=options=>scope.window.Bus108UrbanFrontage.create(THREE,data,options);
 const world=create({}),state=world.getState();
-assert(state.buildings.length>=50&&state.buildings.length<=100,'substantial but bounded urban infill');
-assert(world.metadata.actualFrontageCount>=40,'original near-street buildings receive readable entrances');
-assert(state.buildings.every(b=>b.interpreted&&b.distanceToRoute<151));
+assert(state.buildings.length>=120&&state.buildings.length<=170,'substantial but bounded urban infill');
+assert(world.metadata.actualFrontageCount>=100,'original near-street buildings receive readable entrances');
+assert(state.buildings.every(b=>b.interpreted&&b.distanceToRoute<221));
 assert.equal(JSON.stringify(data),original,'source coordinates, source heights and original footprints remain unchanged');
 let triangles=0,meshes=0;
 world.group.traverse(object=>{if(!object.isMesh)return;meshes++;const positions=object.geometry.getAttribute('position');for(const n of positions.array)assert(Number.isFinite(n));triangles+=(object.geometry.index?object.geometry.index.count:positions.count)/3;});

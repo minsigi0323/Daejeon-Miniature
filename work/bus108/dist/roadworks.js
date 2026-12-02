@@ -13,7 +13,7 @@
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const toXZ = point => ({ x: Number(point[0]), z: -Number(point[1]) });
     const tagsOf = feature => Object.assign({}, feature.properties || {}, feature.tags || {});
-    const metadata = { kind: 'simulated-road-maintenance', simulated: true, liveConstructionData: false, sourceBasis: 'Paved-road placement inferred from mapped road widths; not a survey or current work notice.', zoneCount: 0, workerCount: 0, coneCount: 0, triangleCount: 0, siteExclusions: ['building footprints', 'water', 'parks', 'bridges', 'stops', 'the player bus swept path'], cullRadiusMeters: 370 };
+    const metadata = { kind: 'simulated-road-maintenance', simulated: true, liveConstructionData: false, sourceBasis: 'Mapped road and sidewalk paving; not a survey or current work notice.', zoneCount: 0, roadZoneCount: 0, sidewalkZoneCount: 0, workerCount: 0, coneCount: 0, triangleCount: 0, siteExclusions: ['building footprints', 'water', 'unmapped park ground', 'bridges', 'stops', 'the player bus swept path'], cullRadiusMeters: 420 };
     let elapsed = 0, disposed = false;
     function material(color, extra) { const value = new THREE.MeshLambertMaterial(Object.assign({ color }, extra || {})); materials.add(value); return value; }
     const asphalt = material('#3e484d'), cutEdge = material('#71756e'), orange = material('#d78a41'), white = material('#dedfd2'), metal = material('#6e7c80'), black = material('#29333a'), glass = material('#577d89');
@@ -36,9 +36,13 @@
       const x = a.x + dx * t, z = a.z + dz * t;
       return { x, z, distance: Math.hypot(point.x - x, point.z - z) };
     }
-    const roads = [], bridgeSegments = [], excludedPolygons = [];
+    const roads = [], bridgeSegments = [], excludedPolygons = [], hardExcludedPolygons = [], walkways = [];
     for (const feature of data.features.roads || []) {
       const tags = tagsOf(feature);
+      if (['footway','path','pedestrian'].includes(tags.highway) && tags.tunnel !== 'yes' && Number(tags.layer || 0) >= 0) {
+        const points = (feature.points || []).map(toXZ), width = parseFloat(feature.width || tags.renderWidth || tags.width) || 2;
+        for (let i = 1; i < points.length; i++) if (Math.hypot(points[i].x - points[i-1].x, points[i].z - points[i-1].z) >= 5) walkways.push({a:points[i-1],b:points[i],width,id:feature.id});
+      }
       if (!tags.highway || ['footway','path','cycleway','steps','pedestrian','track','service'].includes(tags.highway)) continue;
       const width = parseFloat(feature.width || tags.renderWidth || tags.width) || Math.max(3.25, (parseFloat(tags.lanes) || 2) * 3.25);
       const points = (feature.points || []).map(toXZ);
@@ -53,7 +57,10 @@
     for (const feature of (data.features.buildings || []).concat(data.features.areas || [])) {
       const tags = tagsOf(feature);
       const excluded = feature.rings && ((data.features.buildings || []).includes(feature) || feature.kind === 'park' || feature.kind === 'water' || tags.leisure === 'park' || tags.natural === 'water' || tags.landuse === 'forest');
-      if (excluded) excludedPolygons.push(feature.rings.map(ring => ring.map(toXZ)));
+      if (excluded) {
+        const rings=feature.rings.map(ring => ring.map(toXZ));excludedPolygons.push(rings);
+        if ((data.features.buildings || []).includes(feature) || feature.kind === 'water' || tags.natural === 'water') hardExcludedPolygons.push(rings);
+      }
     }
     const stops = data.route.stops || [], routeLength = Number(data.route.length) || 2084;
     function rectangle(center, yaw, halfWidth, halfLength) {
@@ -103,14 +110,15 @@
     function signMaterial(text) {
       const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
       const c=canvas.getContext('2d');c.fillStyle='#e1c58e';c.fillRect(0,0,256,256);c.fillStyle='#333e42';c.fillRect(7,7,242,242);c.fillStyle='#dd9551';c.fillRect(15,15,226,226);
-      c.fillStyle='#283339';c.textAlign='center';c.font='bold 37px sans-serif';c.fillText('도로 보수중',128,66);c.font='bold 73px sans-serif';c.fillText(text,128,160);c.font='23px sans-serif';c.fillText('천천히 지나가요',128,217);
+      c.fillStyle='#283339';c.textAlign='center';c.font='bold 37px sans-serif';c.fillText(text==='보도'?'보도 정비중':'도로 보수중',128,66);c.font='bold 73px sans-serif';c.fillText(text,128,160);c.font='23px sans-serif';c.fillText('천천히 지나가요',128,217);
       const texture=new THREE.CanvasTexture(canvas);texture.magFilter=THREE.NearestFilter;texture.minFilter=THREE.LinearFilter;texture.generateMipmaps=false;textures.add(texture);
       const mat=material('#ffffff',{map:texture,side:THREE.DoubleSide});return mat;
     }
-    const caution=signMaterial('서행');
+    const caution=signMaterial('서행'),footwayCaution=signMaterial('보도'),beacon=material('#ffbf45',{emissive:'#f6a824',emissiveIntensity:.42});
     const stripeCanvas=document.createElement('canvas');stripeCanvas.width=128;stripeCanvas.height=64;const stripePaint=stripeCanvas.getContext('2d');stripePaint.fillStyle='#e3e0ca';stripePaint.fillRect(0,0,128,64);stripePaint.fillStyle='#d8853e';for(let x=-64;x<192;x+=64){stripePaint.beginPath();stripePaint.moveTo(x,64);stripePaint.lineTo(x+42,0);stripePaint.lineTo(x+74,0);stripePaint.lineTo(x+32,64);stripePaint.closePath();stripePaint.fill();}
     const stripeTexture=new THREE.CanvasTexture(stripeCanvas);stripeTexture.wrapS=stripeTexture.wrapT=THREE.RepeatWrapping;stripeTexture.repeat.set(1,1);stripeTexture.magFilter=THREE.NearestFilter;textures.add(stripeTexture);const stripe=material('#ffffff',{map:stripeTexture});
-    function cone(parent,x,z) {box(parent,black,x,-.035,z,.36,.07,.36);add(new THREE.ConeGeometry(.18,.55,6),orange,parent,x,.265,z);add(new THREE.CylinderGeometry(.073,.12,.14,6),white,parent,x,.31,z);metadata.coneCount++;}
+    function cone(parent,x,z) {box(parent,black,x,-.035,z,.36,.07,.36);add(new THREE.ConeGeometry(.18,.76,6),orange,parent,x,.37,z);add(new THREE.CylinderGeometry(.073,.12,.18,6),white,parent,x,.44,z);metadata.coneCount++;}
+    function smallCone(parent,x,z) {box(parent,black,x,.025,z,.20,.05,.20);add(new THREE.ConeGeometry(.10,.35,5),orange,parent,x,.22,z);add(new THREE.CylinderGeometry(.04,.065,.09,5),white,parent,x,.25,z);metadata.coneCount++;}
     function worker(parent,x,z,seed) {
       const person=new THREE.Group();person.position.set(x,-.07,z);parent.add(person);
       box(person,vest,0,1.0,0,.35,.42,.22);box(person,white,0,1.04,-.118,.35,.045,.012);
@@ -122,6 +130,7 @@
     }
     function excavator(parent,fixed,x,z) {
       const machine=new THREE.Group();machine.position.set(x,-.07,z);machine.rotation.y=-.28;parent.add(machine);
+      machine.scale.y=1.18;
       const chassis=new THREE.Group();machine.add(chassis);
       for(const side of [-1,1])box(chassis,black,side*.49,.23,0,.30,.38,2.05);
       box(chassis,orange,0,.57,.20,1.18,.40,1.37);box(chassis,metal,0,.82,.08,.80,.13,1.20);
@@ -145,15 +154,54 @@
       box(fixed,cutEdge,0,-.078,0,2.85,.035,23.0);box(fixed,asphalt,0,-.055,0,2.62,.025,22.7);
       for(const side of [-1,1])for(let at=-12;at<=12;at+=3.0)cone(fixed,side*1.48,at);
       const nearSide=site.lateral<0?1:-1;
-      for(let at=-8;at<=8;at+=4){for(const end of [-1,1])box(fixed,metal,nearSide*1.47,.45,at+end*1.37,.055,1.02,.055);box(fixed,stripe,nearSide*1.47,.69,at,.12,.35,2.76);}
-      for(const side of [-1,1])box(fixed,metal,side*.43,.57,16,.06,1.3,.06);
-      box(fixed,black,0,1.25,16,1.16,1.16,.08);const sign=add(new THREE.PlaneGeometry(1.10,1.10),caution,fixed,0,1.25,16.045);
+      for(let at=-8;at<=8;at+=4){for(const end of [-1,1])box(fixed,metal,nearSide*1.47,.60,at+end*1.37,.055,1.35,.055);box(fixed,stripe,nearSide*1.47,1.10,at,.12,.35,2.76);}
+      for(const side of [-1,1])box(fixed,metal,side*.43,.85,16,.06,1.9,.06);
+      box(fixed,black,0,1.80,16,1.28,1.28,.08);add(new THREE.PlaneGeometry(1.22,1.22),caution,fixed,0,1.80,16.045);
+      for(const at of [-11,11]){box(fixed,metal,nearSide*1.45,.90,at,.07,1.9,.07);add(new THREE.SphereGeometry(.13,6,4),beacon,fixed,nearSide*1.45,1.93,at);}
       const gravel=add(new THREE.ConeGeometry(.72,.35,7),soil,fixed,.30,.10,-7.5);gravel.scale.z=1.25;
       excavator(patch,fixed,-.15,1.6);worker(patch,.50,-4.4,zones.length+1);worker(patch,-.58,6.0,zones.length+3);
       mergeStatic(fixed);
       const xs=site.rect.corners.map(p=>p.x),zs=site.rect.corners.map(p=>p.z);
-      zones.push({id:'roadworks-'+(zones.length+1),distance:site.distance,start:Math.max(0,site.distance-28),end:Math.min(routeLength,site.distance+27),center:{x:site.center.x,z:site.center.z},bounds:{minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)},radius:Math.hypot(1.74,18),speedLimit:4.5,simulated:true,playerLaneObstructed:false,yaw:site.yaw,lateralOffset:site.lateral,busClearanceMeters:site.busClearanceMeters,minimumMappedRoadMarginMeters:site.minimumRoadMarginMeters,group:patch});
+      zones.push({id:'roadworks-'+(zones.length+1),kind:'road-maintenance',surface:'road',distance:site.distance,start:Math.max(0,site.distance-28),end:Math.min(routeLength,site.distance+27),center:{x:site.center.x,z:site.center.z},bounds:{minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)},radius:Math.hypot(1.74,18),speedLimit:4.5,simulated:true,playerLaneObstructed:false,yaw:site.yaw,lateralOffset:site.lateral,busClearanceMeters:site.busClearanceMeters,minimumMappedRoadMarginMeters:site.minimumRoadMarginMeters,group:patch});
     }
+    metadata.roadZoneCount=zones.length;
+    // A narrow maintenance bay occupies only the far edge of a mapped sidewalk.
+    // Unlike inventing a closed right-hand road lane, this retains the bus path
+    // and at least 1.2m of the original 2m pedestrian path beside the bay.
+    function chooseSidewalkSite() {
+      for(const at of [105,110,115,125,135]) {
+        if(stops.some(stop=>Math.abs(stop.distance-at)<58))continue;
+        const pose=sampleRoute(at);
+        for(const segment of walkways) {
+          if(segment.width<1.9)continue;
+          const near=closest(pose,segment.a,segment.b);if(near.distance>9)continue;
+          const length=Math.hypot(segment.b.x-segment.a.x,segment.b.z-segment.a.z),dx=(segment.b.x-segment.a.x)/length,dz=(segment.b.z-segment.a.z)/length;
+          let yaw=Math.atan2(-dx,-dz);if(Math.cos(yaw-pose.yaw)<0)yaw+=Math.PI;
+          if(Math.abs(Math.sin(yaw-pose.yaw))>.22)continue;
+          const center={x:near.x+Math.cos(yaw)*.55,z:near.z-Math.sin(yaw)*.55},rect=rectangle(center,yaw,.32,4.5),lateral=(center.x-pose.x)*Math.cos(pose.yaw)-(center.z-pose.z)*Math.sin(pose.yaw);
+          if(lateral<3||lateral>10)continue;
+          if(![-4.5,-2.25,0,2.25,4.5].every(z=>[-.32,0,.32].every(x=>closest(rect.local(x,z),segment.a,segment.b).distance<segment.width/2-.06)))continue;
+          if(hardExcludedPolygons.some(rings=>polygonOverlap(rect,rings)))continue;
+          let clearance=Infinity;for(let d=at-13;d<=at+13;d+=1){const bus=sampleRoute(d),x=(bus.x-center.x)*rect.right.x+(bus.z-center.z)*rect.right.z,z=-((bus.x-center.x)*rect.forward.x+(bus.z-center.z)*rect.forward.z);clearance=Math.min(clearance,Math.hypot(Math.max(0,Math.abs(x)-.32),Math.max(0,Math.abs(z)-4.5))-1.275);}
+          if(clearance<1.3)continue;
+          return{at,center,rect,yaw,lateral,clearance,segment};
+        }
+      }return null;
+    }
+    const sidewalkSite=chooseSidewalkSite();
+    if(sidewalkSite){
+      const site=sidewalkSite,patch=new THREE.Group();patch.name='가상 보도 정비';patch.position.set(site.center.x,0,site.center.z);patch.rotation.y=site.yaw;group.add(patch);const fixed=new THREE.Group();patch.add(fixed);
+      box(fixed,cutEdge,0,.025,0,.59,.04,6.5);box(fixed,soil,0,.05,0,.40,.04,5.4);
+      for(const x of [-.21,.21])for(const z of [-4,-2,0,2,4])smallCone(fixed,x,z);
+      box(fixed,metal,0,.95,4.1,.06,1.9,.06);box(fixed,black,0,1.72,4.1,.59,1.0,.06);add(new THREE.PlaneGeometry(.55,.96),footwayCaution,fixed,0,1.72,4.135);add(new THREE.SphereGeometry(.10,6,4),beacon,fixed,0,2.30,4.1);
+      box(fixed,orange,0,.34,-1.2,.38,.54,.65);box(fixed,black,0,.08,-1.2,.46,.10,.80);box(fixed,metal,0,.87,-1.25,.045,.72,.045);
+      const gravel=add(new THREE.ConeGeometry(.22,.26,5),soil,fixed,0,.18,2.1);gravel.scale.z=2.6;
+      worker(patch,0,1.0,31);mergeStatic(fixed);
+      const xs=site.rect.corners.map(p=>p.x),zs=site.rect.corners.map(p=>p.z);
+      zones.push({id:'sidewalk-works-1',kind:'sidewalk-maintenance',surface:'mapped-sidewalk',mappedWalkwayId:site.segment.id,distance:site.at,start:site.at-13,end:site.at+13,center:{...site.center},bounds:{minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)},radius:5,speedLimit:4.5,simulated:true,playerLaneObstructed:false,yaw:site.yaw,lateralOffset:site.lateral,busClearanceMeters:site.clearance,pedestrianClearanceMeters:site.segment.width/2+.55-.32,group:patch});
+      metadata.sidewalkZoneCount=1;
+    }
+    zones.sort((a,b)=>a.distance-b.distance);group.children.sort((a,b)=>zones.findIndex(z=>z.group===a)-zones.findIndex(z=>z.group===b));
     metadata.zoneCount=zones.length;
     group.traverse(object=>{if(object.isMesh){const p=object.geometry.getAttribute('position');metadata.triangleCount+=(object.geometry.index?object.geometry.index.count:p.count)/3;}});
     function getZones(){return zones.map(zone=>{const {group,...publicZone}=zone;return Object.assign({},publicZone,{center:Object.assign({},publicZone.center),bounds:Object.assign({},publicZone.bounds)});});}

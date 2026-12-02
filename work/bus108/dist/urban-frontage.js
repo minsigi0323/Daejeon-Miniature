@@ -9,8 +9,8 @@
     const group = new THREE.Group(); group.name = '도시의 상가와 건물 · 해석 보완';
     const resources = { geometry: new Set(), materials: new Set(), textures: new Set() };
     const chunks = new Map(), batches = new Map(), descriptors = [], frontages = [];
-    const CHUNK=240;
-    const metadata = { actualFrontageCount: 0, supplementalBuildingCount: 0, rooftopDetails: 0, source: 'Mapped urban land-use boundaries and original footprints', interpreted: true, note: 'Infill volumes, shop labels, entrance appearances and roof equipment are artistic interpretation; no real business or current opening information is asserted.' };
+    const CHUNK=360;
+    const metadata = { actualFrontageCount: 0, supplementalBuildingCount: 0, rooftopDetails: 0, winterRoofDetails: 0, source: 'Mapped urban land-use boundaries and original footprints', interpreted: true, note: 'Infill volumes, shop labels, entrance appearances, light roof snow and roof equipment are artistic interpretation; no real business, live weather or current opening information is asserted.' };
     const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
     const tags = f => f.tags || f.properties || {};
     const toXZ = p => ({x:p[0],z:-p[1]});
@@ -56,7 +56,7 @@
     const palettes=[['#b8b3a4','#425b68'],['#d1b6a1','#647986'],['#a5afb0','#43555a'],['#c6c3b4','#718582'],['#b4a3a1','#526571'],['#d0c7b0','#4c6571']];
     function texture(width,height,draw){const c=document.createElement('canvas');c.width=width;c.height=height;draw(c.getContext('2d'),width,height);const map=new THREE.CanvasTexture(c);map.magFilter=THREE.NearestFilter;map.minFilter=THREE.LinearMipmapLinearFilter;resources.textures.add(map);return map;}
     function material(color,extra){const m=new THREE.MeshLambertMaterial(Object.assign({color},extra));resources.materials.add(m);return m;}
-    const roofMat=material('#8c9391'),concrete=material('#92958e'),glassMat=material('#526d74'),trimMat=material('#e0d9c5'),darkMat=material('#33474d');
+    const roofMat=material('#d4dbdc'),concrete=material('#92958e'),glassMat=material('#526d74'),trimMat=material('#e0d9c5'),darkMat=material('#33474d'),snowMat=material('#e0e6e7');
     const facadeMats=palettes.map(([base,windowColor],index)=>{const map=texture(64,64,c=>{c.fillStyle=base;c.fillRect(0,0,64,64);c.fillStyle=index%2?'#8d948e':'#a7aaa0';c.fillRect(0,61,64,3);c.fillStyle=windowColor;const margin=index%3===0?8:13;c.fillRect(margin,10,64-margin*2,42);c.fillStyle='#b4c3bd';c.fillRect(margin+2,12,7,38);c.fillStyle=base;c.fillRect(31,10,2,42);if(index%2)c.fillRect(margin,31,64-margin*2,2);});map.wrapS=map.wrapT=THREE.RepeatWrapping;return material('#ffffff',{map});});
     const labels=['카페','약국','분식','문구','세탁','안경','사진','서점','입구','주거동','연구동'];
     const signColors=['#536f65','#456d68','#a0644b','#486a86','#77735f','#4f677d','#6b5d71','#6c7960','#4c626c','#687472','#5e737a'];
@@ -79,7 +79,7 @@
     // premises receive only a neutral entrance, never an invented new business.
     for(const building of buildings){const feature=building.feature,t=tags(feature),ring=building.rings[0],h=Number(feature.height||t.renderHeight)||9;
       if(h<4.5||t.building==='greenhouse'||t.building==='shed'||t.building==='roof')continue;
-      const center=ring.reduce((v,p)=>[v[0]+p[0]/ring.length,v[1]+p[1]/ring.length],[0,0]);if(routeDistance(center)>150||excluded(building.bounds))continue;
+      const center=ring.reduce((v,p)=>[v[0]+p[0]/ring.length,v[1]+p[1]/ring.length],[0,0]);if(routeDistance(center)>220||excluded(building.bounds))continue;
       let best=null;
       for(let i=1;i<ring.length;i++){const a=ring[i-1],b=ring[i],edge=Math.hypot(b[0]-a[0],b[1]-a[1]);if(edge<6)continue;const point=[(a[0]+b[0])/2,(a[1]+b[1])/2];
         for(const road of motorSegments){if(!overlaps(bounds([point]),road.bounds,70))continue;const near=closest(point,road.a,road.b);if(near.distance<road.width/2+1||near.distance>70)continue;const perpendicular=[-(b[1]-a[1])/edge,(b[0]-a[0])/edge],sign=perpendicular[0]*(near.point[0]-point[0])+perpendicular[1]*(near.point[1]-point[1])>=0?1:-1,direction=[perpendicular[0]*sign,perpendicular[1]*sign];if(inPolygon([point[0]+direction[0]*.3,point[1]+direction[1]*.3],building.rings))continue;
@@ -94,11 +94,11 @@
     }
     // Supplemental volumes are limited to actual urban polygons and never fill
     // parkland simply to make the image busier. Their locations remain inspectable.
-    const candidateSegments=motorSegments.filter(s=>s.length>=14&&routeDistance([(s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2])<140).sort((a,b)=>routeDistance(a.a)-routeDistance(b.a)||hash(a.id)-hash(b.id));
+    const candidateSegments=motorSegments.filter(s=>s.length>=14&&routeDistance([(s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2])<205).sort((a,b)=>routeDistance(a.a)-routeDistance(b.a)||hash(a.id)-hash(b.id));
     outer:for(const road of candidateSegments){const tangent=[(road.b[0]-road.a[0])/road.length,(road.b[1]-road.a[1])/road.length],normal=[-tangent[1],tangent[0]];
-      for(let along=9+(hash(road.id)%8);along<road.length-7;along+=17){for(const side of [-1,1]){
-        if(descriptors.length>=90)break outer;const seed=hash(road.id+':'+Math.floor(along)+':'+side),w=7+(seed%5)*1.35,d=8+(seed%4)*2,h=6+(seed%7)*3;
-        const street=[road.a[0]+tangent[0]*along,road.a[1]+tangent[1]*along],offset=road.width/2+4.5+d/2,center=[street[0]+normal[0]*side*offset,street[1]+normal[1]*side*offset];if(routeDistance(center)>150)continue;
+      for(let along=8+(hash(road.id)%7);along<road.length-7;along+=13){for(const side of [-1,1]){
+        if(descriptors.length>=170)break outer;const seed=hash(road.id+':'+Math.floor(along)+':'+side),w=6.4+(seed%5)*1.15,d=7.5+(seed%4)*1.5,h=9+(seed%8)*3;
+        const street=[road.a[0]+tangent[0]*along,road.a[1]+tangent[1]*along],offset=road.width/2+4.0+d/2,center=[street[0]+normal[0]*side*offset,street[1]+normal[1]*side*offset];if(routeDistance(center)>220)continue;
         const container=urban.find(a=>overlaps(a.bounds,bounds([center]))&&inPolygon(center,a.rings));if(!container)continue;
         const rect=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[center[0]+tangent[0]*a*w/2+normal[0]*b*d/2,center[1]+tangent[1]*a*w/2+normal[1]*b*d/2]);if(!permissible(rect,container))continue;
         const descriptor={id:'interpreted-infill-'+descriptors.length,sourceUrbanId:container.id,landuse:container.landuse,ring:rect,point:center,width:w,depth:d,height:h,bounds:bounds(rect),distanceToRoute:routeDistance(center),interpreted:true};descriptors.push(descriptor);
@@ -107,6 +107,7 @@
         for(const part of geometry.groups){const sliced=new THREE.BufferGeometry();for(const attribute of ['position','normal','uv']){const source=geometry.getAttribute(attribute);sliced.setAttribute(attribute,new THREE.BufferAttribute(source.array.slice(part.start*source.itemSize,(part.start+part.count)*source.itemSize),source.itemSize));}batch(sliced,part.materialIndex===0?roofMat:facadeMats[seed%facadeMats.length],center);}geometry.dispose();
         const frontNormal=[-normal[0]*side,-normal[1]*side],front=[center[0]+frontNormal[0]*d/2,center[1]+frontNormal[1]*d/2];frontage(front,frontNormal,w*.88,3.15,container.landuse==='residential'&&seed%3===0?9:seed%8,descriptor.id);
         box(concrete,center,h+.32,w*.45,.64,d*.40,Math.atan2(tangent[1],tangent[0]));
+        box(snowMat,center,h+.66,w*.46,.045,d*.41,Math.atan2(tangent[1],tangent[0])); metadata.winterRoofDetails++;
         metadata.rooftopDetails++;
       }}
     }

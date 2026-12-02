@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "researchedDate": "2026-12-03",
+  "purpose": "Procedural PS1-style cabin reference, with separate general/priority/pregnancy seats, non-intersecting stanchions and window-side stop request buttons.",
+  "exact108FleetReplica": false,
+  "photographsDistributed": false,
+  "dateCaveat": "The 2025 and 2026 dates below are verifiable publication/caption dates. Exact EXIF capture dates were not established. The 2025 interior photo shows route 203, not a verified 108-assigned vehicle. The 2026 photo supports entrance detailing and does not show the full cabin.",
+  "references": [
+    {
+      "id": "daejeon-city-2025-inspection",
+      "publisher": "대전광역시 버스정책과",
+      "title": "대전시 시민의 발 시내버스 1,004대 점검 결과, 이상무",
+      "publicationDate": "2025-04-29",
+      "photoCaptionDate": "2025-04-28",
+      "sourceUrl": "https://www.daejeon.go.kr/drh/board/boardNormalView.do?boardId=normal_0189&menuSeq=1632&ntatcSeq=1481363489",
+      "photoPublicationUrl": "https://www.newspim.com/news/view/20250428000332",
+      "originalPhotoUrl": "https://img.newspim.com/news/2025/04/28/2504281022379030.jpg",
+      "photoCredit": "대전시 제공",
+      "visualInspection": true,
+      "observed": ["yellow overhead grab rails", "silver vertical/bent stanchions mounted separately from the seat cushions", "gray seat shells", "dark gray speckled floor and black anti-slip entrance strips", "route 203 shown in the front display"],
+      "usedFor": ["freestanding silver uprights between seat rows", "yellow upper rails and grasp zones", "neutral shell/floor palette"]
+    },
+    {
+      "id": "daejeon-city-2026-inspection",
+      "publisher": "대전광역시 버스정책과",
+      "title": "대전시 상반기 시내버스 일제점검 완료",
+      "publicationDate": "2026-05-08",
+      "sourceUrl": "https://www.daejeon.go.kr/drh/depart/board/boardNormalView.do?boardId=normal_0189&menuSeq=1632&ntatcSeq=1513372801",
+      "photoPublicationUrl": "https://www.newspim.com/news/view/20260508000429",
+      "originalPhotoUrl": "https://img.newspim.com/news/2026/05/08/2605081023584090.jpg",
+      "photoCredit": "대전시 제공",
+      "visualInspection": true,
+      "observed": ["blue exterior", "gray speckled entrance floor", "yellow anti-slip entrance/step edge", "door/entrance view only; full cabin seat layout not visible"],
+      "usedFor": ["entrance-floor and yellow step-edge continuity"],
+      "notUsedAsEvidenceFor": ["2026 seat color allocation", "108 route-specific cabin layout"]
+    },
+    {
+      "id": "ibs-daejeon-reserved-seating",
+      "publisher": "Institute for Basic Science, Office of Communications, Daejeon",
+      "title": "Reserved Seating — City Buses",
+      "publicationDate": null,
+      "photoCaptureDate": null,
+      "sourceUrl": "https://centers.ibs.re.kr/html/living_en/transport/bus-c-res-seating.html",
+      "photoUrl": "https://centers.ibs.re.kr/img/living_en/transport/b-res-preg-est-sm.jpg",
+      "visualInspection": true,
+      "observed": ["pink upholstered pregnancy-priority seats", "gray seat shells and integrated chair armrests", "priority-seat notices below the window", "the page also documents yellow priority seats and a low wheelchair-accessible stop bell"],
+      "usedFor": ["pink pregnancy-priority cushions and labels", "yellow general-priority cushions", "window-side category labels", "lower stop bell near the wheelchair bay"],
+      "limitation": "Supplementary undated regional reference; not presented as a photo captured in 2025 or 2026."
+    }
+  ],
+  "interpretation": [
+    "Seat category locations and counts are a readable prototype layout, not a verified seating diagram for one actual 108 bus.",
+    "General seats use blue fabric, priority seats yellow and pregnancy-priority seats pink, with Korean category labels.",
+    "All camera presets, doors, fare-reader anchors and passenger-seat coordinates from the existing experience are preserved."
+  ]
+}

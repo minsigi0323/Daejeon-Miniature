@@ -123,6 +123,8 @@ function main() {
     'blocked = {".git", ".openai", ".codex", "node_modules", "__pycache__"}',
     'with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:',
     '    archive.write(readme, "bus108-PS1/README.txt")',
+    '    followup = readme.with_name("FOLLOW-UP.md")',
+    '    if followup.is_file(): archive.write(followup, "bus108-PS1/FOLLOW-UP.md")',
     '    for file in sorted(source.rglob("*")):',
     '        relative = file.relative_to(source)',
     '        if any(part in blocked or part.startswith(".env") or "credential" in part.lower() for part in relative.parts): continue',

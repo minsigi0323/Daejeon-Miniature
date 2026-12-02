@@ -78,6 +78,9 @@
     const yellow = material('#d2b642');
     const yellowDark = material('#b79a31');
     const fabric = material('#ffffff', fabricTexture);
+    const priorityFabric = material('#ffffff', pixelSurface('#d9bc4e', ['#efd174', '#c7aa42', '#b59b3d'], 150));
+    const pregnancyFabric = material('#ffffff', pixelSurface('#c96d91', ['#df8faa', '#b75f82', '#d87da0'], 150));
+    const pregnancyTrim = material('#c96d91');
     const backShell = material('#969e96', wallTexture);
     const glass = unlit('#8baea5', null, { transparent: true, opacity: .035, depthWrite: false, side: THREE.DoubleSide });
     const lamp = unlit('#e4e3c7');
@@ -112,6 +115,29 @@
     }
     function outline(parent, mat, points, radius) {
       for (let i = 1; i < points.length; i++) rod(parent, mat, points[i - 1], points[i], radius);
+    }
+    const seatLabels = { general: '일반석', priority: '교통약자석', pregnancy: '임산부 배려석' };
+    const seatBadgeMaterials = {};
+    for (const category of Object.keys(seatLabels)) {
+      const map = texture(256, 64, (c, w, h) => {
+        c.fillStyle = category === 'pregnancy' ? '#b55078' : category === 'priority' ? '#d0af36' : '#315674';
+        c.fillRect(0, 0, w, h);
+        c.fillStyle = category === 'priority' ? '#26332d' : '#fff5e6';
+        c.font = 'bold 29px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(seatLabels[category], w / 2, h / 2);
+      });
+      seatBadgeMaterials[category] = unlit('#ffffff', map, { side: THREE.DoubleSide });
+    }
+    const seatLayout = [], stanchions = [], stopButtons = [], bellLayout = [], wheelHousings = [];
+    function categoryAt(x, z) {
+      if (x > 0 && z < -1.5) return 'pregnancy';
+      if (x < 0 && z < .5 || x > 0 && z < -1) return 'priority';
+      return 'general';
+    }
+    function categoryPlaque(parent, category, x, y, z, width, height, rotationY) {
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(width, height), seatBadgeMaterials[category]);
+      face.position.set(x, y, z); face.rotation.y = rotationY || 0;
+      parent.add(face); return face;
     }
 
     // A wide, quiet interior. Opaque geometry stops below the windows.
@@ -169,8 +195,10 @@
     for (const z of [-3.7, 3.7]) for (const side of [-1, 1]) {
       const tire = new THREE.Mesh(tireGeo, black); tire.position.set(side * 1.22, -.08, z); fixed.add(tire);
       const rim = new THREE.Mesh(rimGeo, metal); rim.position.set(side * 1.245, -.08, z); fixed.add(rim);
-      box(fixed, gray, side * .99, .31, z, .5, .62, 1.17);
-      box(fixed, dark, side * .99, .64, z, .51, .045, 1.18);
+      // The tire crown is at y=.34; its cover must end below the seat cushion.
+      box(fixed, gray, side * .99, .19, z, .5, .38, 1.17);
+      box(fixed, dark, side * .99, .4, z, .51, .045, 1.18);
+      wheelHousings.push({ min: [side * .99 - .255, 0, z - .59], max: [side * .99 + .255, .4225, z + .59] });
     }
 
     // Raised rear deck and its yellow stair edges.
@@ -192,41 +220,55 @@
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.7, uv.getY(i) * 1.7);
     uv.needsUpdate = true;
     const seatRows = [-3.02, -2.08, -1.14, -.2, .74, 1.68, 2.62, 3.56, 4.5, 5.43];
-    function seat(x, z, raised, label) {
+    function seat(x, z, raised) {
       const b = raised || 0;
+      const category = categoryAt(x, z);
+      const cover = category === 'priority' ? priorityFabric : category === 'pregnancy' ? pregnancyFabric : fabric;
+      const trim = category === 'priority' ? yellow : category === 'pregnancy' ? pregnancyTrim : silver;
       // Dark plastic frame, textured cushion, gray shell seen from behind.
       box(fixed, dark, x, b + .43, z, .44, .08, .5);
-      box(fixed, fabric, x, b + .505, z - .02, .43, .1, .47);
+      box(fixed, cover, x, b + .505, z - .02, .43, .1, .47);
       const shell = new THREE.Mesh(seatBackGeometry, backShell);
       shell.position.set(x, b + .56, z + .195); shell.rotation.x = -.085; fixed.add(shell);
-      const cushion = new THREE.Mesh(seatBackGeometry, fabric);
+      const cushion = new THREE.Mesh(seatBackGeometry, cover);
       cushion.position.set(x, b + .57, z + .17); cushion.scale.set(.88, .84, .42); cushion.rotation.x = -.085; fixed.add(cushion);
-      box(fixed, yellow, x, b + 1.195, z + .245, .445, .105, .12);
+      box(fixed, trim, x, b + 1.195, z + .245, .445, .105, .12);
       for (const sx of [-.205, .205]) {
-        rod(fixed, blue, [x + sx, b + .48, z + .23], [x + sx, b + 1.12, z + .29], .019);
+        // A chair's own short frame ends at the backrest; it is not a floor-to-ceiling pole.
+        rod(fixed, silver, [x + sx, b + .48, z + .23], [x + sx, b + 1.12, z + .29], .019);
         rod(fixed, dark, [x + sx, b + .65, z + .04], [x + sx, b + .67, z + .26], .019);
       }
       rod(fixed, metal, [x, b + .04, z + .12], [x, b + .42, z + .12], .035);
-      if (label) box(fixed, yellow, x, b + .97, z + .288, .17, .085, .008);
+      categoryPlaque(fixed, category, x, b + .98, z + .297, .32, .09);
+      seatLayout.push({ id: 'seat-' + (x < 0 ? x < -.7 ? 'LW' : 'LA' : x > .7 ? 'RW' : 'RA') + '-' + seatRows.indexOf(z),
+        category, categoryLabel: seatLabels[category], position: [x, b, z],
+        cushionCenter: [x, b + .505, z - .02], cushionSize: [.43, .1, .47],
+        backBounds: { min: [x - .225, b + .56, z + .17], max: [x + .225, b + 1.255, z + .33] } });
     }
     for (let row = 0; row < seatRows.length; row++) {
       const z = seatRows[row], raised = z > 3.8 ? .2 : 0;
-      for (const x of [-.96, -.49]) seat(x, z, raised, row % 3 === 0);
+      for (const x of [-.96, -.49]) seat(x, z, raised);
       // Clear the middle doors and leave room for a front wheelchair bay.
       if (z > 1.4 || (z < -1 && z > -3.5)) {
-        seat(.96, z, raised, row % 3 === 1);
-        if (z > 2) seat(.49, z, raised, row % 3 === 1);
+        seat(.96, z, raised);
+        if (z > 2) seat(.49, z, raised);
       }
     }
     // A horizontal rail defines the wheelchair/standing bay at the center door.
     outline(fixed, blue, [[1.13, .65, -.58], [.48, .65, -.58], [.48, 1.3, -.58], [.86, 1.3, -.58]], .027);
     box(fixed, gray, 1.16, .58, -.24, .12, .77, .61);
-    // Long upper handrails and bent upright stanchions.
+    // Long yellow upper handrails and independent silver floor stanchions.
+    // The former x=+/-0.5124 poles ran through the aisle-side seat cushions.
+    // These feet stand in the longitudinal gaps between chair rows, beside the aisle.
     for (const x of [-.42, .42]) {
-      rod(fixed, blue, [x, 2.22, -4.85], [x, 2.22, 5.55], .025);
-      for (const z of [-4.3, -2.37, -.5, 1.4, 3.35, 5.35]) {
+      rod(fixed, yellow, [x, 2.22, -4.85], [x, 2.22, 5.55], .025);
+      for (const z of [-4.3, -2.55, -.67, 1.21, 3.09, 4.965]) {
         const bottom = z > 3.8 ? .2 : 0;
-        outline(fixed, blue, [[x * 1.22, bottom, z], [x * 1.22, 1.84, z], [x, 2.13, z], [x, 2.22, z]], .026);
+        const floorX = Math.sign(x) * .34;
+        outline(fixed, silver, [[floorX, bottom, z], [floorX, 1.84, z], [x, 2.13, z], [x, 2.22, z]], .022);
+        box(fixed, dark, floorX, bottom + .014, z, .075, .028, .075);
+        rod(fixed, yellow, [floorX, 1.02, z], [floorX, 1.38, z], .026);
+        stanchions.push({ foot: [floorX, bottom, z], shoulder: [floorX, 1.84, z], upper: [x, 2.22, z], radius: .026 });
         box(fixed, dark, x, 2.21, z, .08, .07, .08);
       }
       for (let n = 0; n < 12; n++) {
@@ -285,12 +327,37 @@
     extinguisher.position.set(.58, .31, -3.57); fixed.add(extinguisher);
     box(fixed, black, .58, .57, -3.57, .15, .09, .08);
     rod(fixed, black, [.63, .58, -3.57], [.69, .25, -3.57], .015);
-    for (const z of [-2.37, 1.4, 3.35]) {
-      box(fixed, gray, -.49, 1.2, z, .075, .16, .08);
-      box(fixed, red, -.49, 1.2, z - .045, .052, .077, .015);
-      box(fixed, gray, .51, 1.2, z, .075, .16, .08);
-      box(fixed, red, .51, 1.2, z - .045, .052, .077, .015);
+    // Window-side request bells stay separate from the static merged meshes so
+    // the application can raycast the actual red button beside a passenger.
+    const bellGroup = new THREE.Group(); bellGroup.name = 'window-stop-bells'; group.add(bellGroup);
+    const bellGeometry = new THREE.CylinderGeometry(.054, .054, .022, 10).rotateZ(Math.PI / 2);
+    const bellMaterial = unlit('#ed5d43');
+    const bellLabelMap = texture(128, 64, (c, w, h) => {
+      c.fillStyle = '#e7d36c'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#3c3929'; c.font = 'bold 26px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('하차벨', w / 2, h / 2);
+    });
+    const bellLabelMaterial = unlit('#ffffff', bellLabelMap, { side: THREE.DoubleSide });
+    function windowBell(side, z, y, accessible) {
+      box(fixed, yellow, side * 1.169, y, z, .038, .18, .145);
+      const button = new THREE.Mesh(bellGeometry, bellMaterial);
+      button.position.set(side * 1.137, y + .015, z);
+      button.name = 'window-stop-bell-' + stopButtons.length;
+      button.userData = { kind: 'stopBell', label: accessible ? '낮은 하차벨' : '창가 하차벨', accessible: !!accessible, side: side < 0 ? 'left' : 'right' };
+      bellGroup.add(button); stopButtons.push(button);
+      const label = new THREE.Mesh(new THREE.PlaneGeometry(.145, .06), bellLabelMaterial);
+      label.position.set(side * 1.143, y - .075, z); label.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2; fixed.add(label);
+      bellLayout.push({ position: button.position.toArray(), side: button.userData.side, accessible: !!accessible, kind: 'stopBell' });
     }
+    for (const side of [-1, 1]) for (const z of seatRows) {
+      if (side > 0 && !(z > 1.4 || z < -1 && z > -3.5)) continue;
+      const raised = z > 3.8 ? .2 : 0;
+      windowBell(side, z - .12, raised + 1.18, false);
+      if (Math.abs(z + 2.08) < .01 || Math.abs(z + .2) < .01 || Math.abs(z - 3.56) < .01) {
+        categoryPlaque(fixed, categoryAt(side * .96, z), side * 1.145, raised + 1.37, z + .38, .48, .12, side < 0 ? Math.PI / 2 : -Math.PI / 2);
+      }
+    }
+    // The extra low control faces the wheelchair/standing bay opposite the exit.
+    windowBell(-1, .36, .87, true);
     box(fixed, red, -1.14, 1.75, 1.99, .05, .29, .045);
     box(fixed, yellow, -1.14, 1.87, 1.99, .065, .05, .16);
     sign(fixed, 0, 2.09, -4.94, 1.02, .26, (c, w, h) => {
@@ -386,12 +453,12 @@
     return {
       group,
       seats: [
-        { id: 'left-rear', label: '왼쪽 뒤 창가', position: [-.94, 1.5, 3.43], yaw: .14, pitch: -.025 },
-        { id: 'left-front', label: '왼쪽 앞 창가', position: [-.94, 1.47, -2.21], yaw: .12, pitch: -.025 },
-        { id: 'right-front', label: '오른쪽 앞 창가', position: [.94, 1.47, -2.21], yaw: -.22, pitch: -.025 },
-        { id: 'left-middle', label: '왼쪽 가운데', position: [-.94, 1.47, 1.55], yaw: .18, pitch: -.025 },
-        { id: 'right-rear', label: '오른쪽 뒤 창가', position: [.94, 1.5, 3.43], yaw: -.3, pitch: -.025 },
-        { id: 'back-row', label: '맨 뒤 창가', position: [-.94, 1.7, 5.3], yaw: .15, pitch: -.025 }
+        { id: 'left-rear', label: '왼쪽 뒤 창가', category: 'general', categoryLabel: seatLabels.general, position: [-.94, 1.5, 3.43], yaw: .14, pitch: -.025 },
+        { id: 'left-front', label: '왼쪽 앞 창가', category: 'priority', categoryLabel: seatLabels.priority, position: [-.94, 1.47, -2.21], yaw: .12, pitch: -.025 },
+        { id: 'right-front', label: '오른쪽 앞 창가', category: 'pregnancy', categoryLabel: seatLabels.pregnancy, position: [.94, 1.47, -2.21], yaw: -.22, pitch: -.025 },
+        { id: 'left-middle', label: '왼쪽 가운데', category: 'general', categoryLabel: seatLabels.general, position: [-.94, 1.47, 1.55], yaw: .18, pitch: -.025 },
+        { id: 'right-rear', label: '오른쪽 뒤 창가', category: 'general', categoryLabel: seatLabels.general, position: [.94, 1.5, 3.43], yaw: -.3, pitch: -.025 },
+        { id: 'back-row', label: '맨 뒤 창가', category: 'general', categoryLabel: seatLabels.general, position: [-.94, 1.7, 5.3], yaw: .15, pitch: -.025 }
       ],
       aisleBounds: { minX: -.25, maxX: .25, minZ: -3.45, maxZ: 5.6 },
       lookTargets: { cat: [0, .32, 1.3], letter: [-1.14, 1.72, 3.08] },
@@ -400,6 +467,9 @@
       doorPosition: [1.22, .05, .36],
       frontDoorPosition: [1.22, .05, -4.77],
       cardReaderPositions: { boarding: [.32, 1.48, -4.66], alighting: [.86, 1.48, 1.02] },
+      stopButtons, bellButtons: stopButtons,
+      cabinLayout: { seats: seatLayout, stanchions, bells: bellLayout, wheelHousings, categoryLabels: seatLabels,
+        referenceFile: 'data/cabin-references.json', exact108FleetReplica: false, clearAisleWidth: .605, clearAisleBetweenPoles: .628 },
       bounds: { width: 2.55, length: 12.32, height: 2.58 }
     };
   }

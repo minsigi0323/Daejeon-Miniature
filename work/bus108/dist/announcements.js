@@ -23,7 +23,8 @@
     const Utterance = options.SpeechSynthesisUtterance || window.SpeechSynthesisUtterance;
     const setTimer = options.setTimeout || window.setTimeout.bind(window);
     const clearTimer = options.clearTimeout || window.clearTimeout.bind(window);
-    const buffers = new Map();
+    const buffers = new Map(), clipLoads = new Map();
+    let clipFetchCount = 0, clipDecodeCount = 0, fallbackCount = 0, lastPlaybackSource = '';
     const volumes = Object.assign({}, CHANNELS);
     let enabled = false, paused = false, onFoot = false, destroyed = false;
     let clock = 0, index = 0, observedIndex = null, current = null;
@@ -46,8 +47,28 @@
         enabled, paused, onFoot, playing: !!current && ['playing', 'speaking'].includes(current.status),
         kind: current ? current.kind : null, status,
         label: current ? current.label : '', text: current ? current.text : '',
-        source: current ? current.source : '', voiceName: current ? current.voiceName || '' : '', error: lastError
+        source: current ? current.source : '', voiceName: current ? current.voiceName || '' : '', error: lastError,
+        fallbackReason: current ? current.fallbackReason || '' : '', lastPlaybackSource,
+        clipAssets: clipAssetState()
       });
+    }
+    function sourceLabel(src) { return src.startsWith('data:') ? src.slice(0, src.indexOf(',') < 0 ? 40 : src.indexOf(',')) + ' [embedded]' : src; }
+    function speechItems() {
+      const manifest = getManifest() || {}, entries = [];
+      for (const [key, kind] of [['stops', 'announcement'], ['advertisements', 'advertisement'], ['notices', 'notice']]) {
+        for (const [index, item] of (Array.isArray(manifest[key]) ? manifest[key] : []).entries()) {
+          const src = typeof item.src === 'string' ? item.src.trim() : '';
+          entries.push({ id: item.id || key + '-' + index, kind, src });
+        }
+      }
+      return entries;
+    }
+    function clipAssetState() {
+      const items = speechItems().filter(item => item.src).map(item => {
+        const load = clipLoads.get(item.src);
+        return { id: item.id, kind: item.kind, src: sourceLabel(item.src), state: load ? load.state : 'idle', error: load ? load.error : '' };
+      });
+      return { total: items.length, ready: items.filter(item => item.state === 'ready').length, loading: items.filter(item => item.state === 'loading').length, failed: items.filter(item => item.state === 'failed').length, fetchCount: clipFetchCount, decodeCount: clipDecodeCount, fallbackCount, items };
     }
     function interval() {
       const value = Number(random());
@@ -123,18 +144,35 @@
     }
     async function decoded(context, src) {
       if (!buffers.has(src)) {
+        const load = { state: 'loading', error: '' }; clipLoads.set(src, load);
         const loading = (async () => {
           if (!fetchAudio) throw new Error('Audio fetch is unavailable');
+          clipFetchCount++;
           const response = await fetchAudio(src);
           if (!response.ok) throw new Error('Audio response ' + response.status);
           const data = await response.arrayBuffer();
           if (!data.byteLength) throw new Error('Empty audio clip');
-          return context.decodeAudioData(data.slice(0));
+          clipDecodeCount++;
+          const buffer = await context.decodeAudioData(data.slice(0));
+          if (!buffer || !Number.isFinite(buffer.duration) || buffer.duration <= 0) throw new Error('Invalid audio duration');
+          load.state = 'ready'; load.error = '';
+          if (!destroyed) emit(lastStatus);
+          return buffer;
         })();
         buffers.set(src, loading);
-        loading.catch(() => { if (buffers.get(src) === loading) buffers.delete(src); });
+        loading.catch(error => { load.state = 'failed'; load.error = String(error && error.message || error).slice(0, 160); if (buffers.get(src) === loading) buffers.delete(src); if (!destroyed) emit(lastStatus); });
       }
       return buffers.get(src);
+    }
+    async function preload(selector) {
+      if (destroyed) return [];
+      const context = getContext(), selected = selector == null ? null : new Set(Array.isArray(selector) ? selector : [selector]);
+      const items = speechItems().filter(item => item.src && (!selected || selected.has(item.id) || selected.has(item.kind)));
+      if (!context || context.state === 'closed') return items.map(item => ({ id: item.id, available: false, error: 'Audio context is unavailable' }));
+      return Promise.all(items.map(async item => {
+        try { await decoded(context, item.src); return { id: item.id, available: !destroyed }; }
+        catch (error) { return { id: item.id, available: false, error: String(error && error.message || error).slice(0, 160) }; }
+      }));
     }
     function captionOnly(token, error) {
       if (!valid(token)) return;
@@ -168,7 +206,7 @@
         utterance.volume = volumes[job.kind];
         job.utterance = utterance; job.source = 'browser-speech'; job.voiceName = voice.name || voice.lang || '한국어 음성';
         job.deadline = clock + estimatedDuration(job.text) + 8;
-        utterance.onstart = () => { if (!valid(token)) return; job.status = 'speaking'; invoke(onDuck, .3); emit('speaking'); };
+        utterance.onstart = () => { if (!valid(token)) return; job.status = 'speaking'; lastPlaybackSource = 'browser-speech'; invoke(onDuck, .3); emit('speaking'); };
         utterance.onend = () => finish(token, 'idle');
         utterance.onerror = event => {
           if (!valid(token)) return;
@@ -197,10 +235,16 @@
       const job = current;
       const src = typeof job.item.src === 'string' ? job.item.src.trim() : '';
       const context = getContext();
-      if (!src || !context || context.state === 'closed') { speak(token); return; }
+      if (!src) { speak(token); return; }
+      if (!context || context.state === 'closed') {
+        fallbackCount++; job.fallbackReason = 'Audio context is unavailable';
+        lastError = '제작 음원을 불러오지 못해 기기 음성으로 안내합니다.';
+        speak(token); return;
+      }
       try {
-        if (context.state === 'suspended' && typeof context.resume === 'function') await context.resume();
+        if (context.state !== 'running' && typeof context.resume === 'function') await context.resume();
         if (!valid(token)) return;
+        if (context.state !== 'running') throw new Error('Audio context is ' + context.state);
         const buffer = await decoded(context, src);
         if (!valid(token)) return;
         const source = context.createBufferSource(); source.buffer = buffer;
@@ -211,14 +255,17 @@
         const destination = typeof options.getDestination === 'function' ? options.getDestination() : null;
         gain.connect(destination || context.destination);
         job.sourceNode = source; job.gain = gain; job.nodes = [source, high, low, gain];
-        job.status = 'playing'; job.source = 'clip'; job.voiceName = job.item.voiceName || '재현 음원'; job.deadline = clock + Math.max(1, Number(buffer.duration) || estimatedDuration(job.text)) + 3;
+        const lead = job.kind === 'announcement' ? 1 : .04;
+        job.status = 'playing'; job.source = 'clip'; job.voiceName = job.item.voiceName || '재현 음원'; job.deadline = clock + lead + Math.max(1, Number(buffer.duration) || estimatedDuration(job.text)) + 3;
         source.onended = () => finish(token, 'idle');
-        invoke(onDuck, .3); emit('playing');
-        source.start(context.currentTime + (job.kind === 'announcement' ? .23 : .04));
+        // Leave room for the three-note attention chime before station names.
+        source.start(context.currentTime + lead);
+        lastPlaybackSource = 'clip'; invoke(onDuck, .3); emit('playing');
       } catch (error) {
         if (!valid(token)) return;
         releaseNodes(job); job.sourceNode = null;
-        lastError = '음원 대신 브라우저 재현 음성을 사용합니다.';
+        fallbackCount++; job.fallbackReason = String(error && error.message || error).slice(0, 160);
+        lastError = '제작 음원을 불러오지 못해 기기 음성으로 안내합니다.';
         speak(token);
       }
     }
@@ -304,8 +351,11 @@
       const changed = observedIndex !== null && index !== observedIndex;
       observedIndex = index;
       if (!canPlay()) return getState();
-      const dt = Number(frame.dt);
-      clock += Number.isFinite(dt) ? Math.max(0, Math.min(.25, dt)) : 0;
+      const dt = Number(frame.dt), wallDt = Number(frame.wallDt);
+      // A slow 3D frame must not stretch a five-second announcement delay into
+      // a minute. The host supplies actual wall seconds separately from its
+      // physics step; long return-from-background gaps still cannot catch up.
+      clock += frame.wallDt != null && Number.isFinite(wallDt) ? Math.max(0, wallDt > 2 ? .25 : wallDt) : Number.isFinite(dt) ? Math.max(0, Math.min(.25, dt)) : 0;
       if (changed) {
         pendingAnnouncement = index;
         // Station information takes priority over ads, safety notices and obsolete station audio.
@@ -337,11 +387,11 @@
       return {
         enabled, paused, onFoot, destroyed, elapsed: clock, index, status: lastStatus,
         playing: !!current && ['playing', 'speaking'].includes(current.status),
-        current: current ? { id: current.id, kind: current.kind, text: current.text, label: current.label, source: current.source, status: current.status, voiceName: current.voiceName || '', age: Math.max(0, clock - current.startedAt) } : null,
+        current: current ? { id: current.id, kind: current.kind, text: current.text, label: current.label, source: current.source, status: current.status, voiceName: current.voiceName || '', fallbackReason: current.fallbackReason || '', age: Math.max(0, clock - current.startedAt) } : null,
         queuedAnnouncement: pendingAnnouncement, queuedAdvertisement: pendingAdvertisement,
         nextAnnouncementIn: Number.isFinite(announcementAt) ? Math.max(0, announcementAt - clock) : null,
         nextAdvertisementIn: Number.isFinite(advertisementAt) ? Math.max(0, advertisementAt - clock) : null,
-        volumes: Object.assign({}, volumes), error: lastError
+        volumes: Object.assign({}, volumes), error: lastError, lastPlaybackSource, clipAssets: clipAssetState()
       };
     }
     function getVoiceStatus() {
@@ -350,10 +400,10 @@
     }
     function destroy() {
       if (destroyed) return;
-      enabled = false; stop(); destroyed = true; buffers.clear(); emit('destroyed');
+      enabled = false; stop(); destroyed = true; buffers.clear(); clipLoads.clear(); emit('destroyed');
       if (owner === api) owner = null;
     }
-    const api = Object.freeze({ setEnabled, setVolume, setPaused, setOnFoot, update, playAnnouncement, playAdvertisement, stop, getState, getVoiceStatus, destroy });
+    const api = Object.freeze({ setEnabled, setVolume, setPaused, setOnFoot, update, preload, playAnnouncement, playAdvertisement, stop, getState, getVoiceStatus, destroy });
     owner = api;
     return api;
   }

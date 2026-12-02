@@ -17,7 +17,8 @@
     group.add(geographic);
     const geometries = new Set(), materials = new Set(), textures = new Set();
     const buckets = new Map(), chunks = new Map(), materialCache = new Map();
-    const CHUNK = 120, VISIBLE_RADIUS = 450;
+    const CHUNK = 180, VISIBLE_RADIUS = 520;
+    const winter = options.season !== 'summer';
     const metadata = {
       kind: 'geographic-corridor', coordinateSystem: 'local east/north metres',
       origin: data.origin || null, source: data.sources || [],
@@ -25,7 +26,9 @@
       interpretedDetails: ['facade colours and windows', 'unrecorded building heights', 'road widths where absent', 'stop shelter appearance', 'park vegetation', 'lane markings, kerbs, lamps and street furniture inferred from mapped roads', 'crossing dimensions interpreted at mapped crossing nodes'],
       terrain: 'flat; surveyed elevation is not included', chunkMeters: CHUNK,
       lanePosition: 'estimated from the official road centreline and mapped stop curbs', treeCount: 0,
-      laneDashCount: 0, crossingCount: 0, lampCount: 0, streetTreeCount: 0, curbMeters: 0, trafficCount: 0
+      laneDashCount: 0, crossingCount: 0, lampCount: 0, streetTreeCount: 0, curbMeters: 0, trafficCount: 0,
+      season: winter ? 'winter' : 'summer', seasonalScenery: 'Artistic December scenery; not a live weather report',
+      leaflessTreeCount: 0, snowEdgeCount: 0, sidewalkRiseMeters: .20, curbRiseMeters: .22
     };
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const finite = v => Number.isFinite(Number(v));
@@ -66,21 +69,21 @@
     function streetTexture(kind) {
       const canvas = document.createElement('canvas'); canvas.width = 128; canvas.height = 128;
       const c = canvas.getContext('2d'), random = seeded(kind);
-      c.fillStyle = kind === 'asphalt' ? '#a7aaac' : '#c1c4c2'; c.fillRect(0, 0, 128, 128);
+      c.fillStyle = kind === 'asphalt' ? '#9da5ab' : '#ded7d0'; c.fillRect(0, 0, 128, 128);
       for (let i = 0; i < 1200; i++) { c.fillStyle = random() > .5 ? 'rgba(20,28,34,.12)' : 'rgba(240,241,233,.10)'; c.fillRect(random() * 128, random() * 128, 1, 1); }
       if (kind === 'sidewalk') {
-        c.fillStyle = '#939b9c'; for (let y = 0; y < 128; y += 32) { c.fillRect(0, y, 128, 1); for (let x = y % 64 ? 16 : 0; x < 128; x += 32) c.fillRect(x, y, 1, 32); }
+        c.fillStyle = '#877e7b'; for (let y = 0; y < 128; y += 32) { c.fillRect(0, y, 128, 3); for (let x = y % 64 ? 16 : 0; x < 128; x += 32) c.fillRect(x, y, 2, 32); }
       }
       const texture = new THREE.CanvasTexture(canvas); texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
       texture.magFilter = THREE.NearestFilter; texture.minFilter = THREE.LinearMipmapLinearFilter; textures.add(texture); return texture;
     }
-    const roadMat = new THREE.MeshLambertMaterial({ color: '#6b706b', map: streetTexture('asphalt') }); materials.add(roadMat);
-    const sidewalkMat = new THREE.MeshLambertMaterial({ color: '#969fa1', map: streetTexture('sidewalk') }); materials.add(sidewalkMat);
+    const roadMat = new THREE.MeshLambertMaterial({ color: '#56616c', map: streetTexture('asphalt') }); materials.add(roadMat);
+    const sidewalkMat = new THREE.MeshLambertMaterial({ color: '#bcada7', map: streetTexture('sidewalk') }); materials.add(sidewalkMat);
     const pathMat = sidewalkMat, whiteMat = mat('#d9dbd3'), yellowMat = mat('#c9aa43');
-    const curbMat = mat('#818b8e'), lampMat = mat('#68777c'), lampHeadMat = mat('#d2d9d3', { emissive: '#a5b4ad', emissiveIntensity: .12 });
-    const roofMat = mat('#999e95'), waterMat = mat('#789b9a'), parkMat = mat('#7f956d');
-    const railMat = mat('#8b938b'), trunkMat = mat('#756e59');
-    const foliage = ['#637b52', '#748c5f', '#839669', '#596f4e'].map(color => mat(color));
+    const curbMat = mat('#c8cdcf'), lampMat = mat('#68777c'), lampHeadMat = mat('#d2d9d3', { emissive: '#a5b4ad', emissiveIntensity: .12 });
+    const snowMat = mat('#dce3e5'), roofMat = mat(winter ? '#d6dcdb' : '#999e95'), waterMat = mat('#718d99'), parkMat = mat(winter ? '#b5b3a4' : '#7f956d');
+    const railMat = mat('#8b938b'), trunkMat = mat(winter ? '#655f5b' : '#756e59');
+    const foliage = (winter ? ['#65736b', '#6d7c70', '#778379', '#596c62'] : ['#637b52', '#748c5f', '#839669', '#596f4e']).map(color => mat(color));
     const unitBox = new THREE.BoxGeometry(1, 1, 1), unitCylinder = new THREE.CylinderGeometry(1, 1, 1, 5);
     const crownGeometry = new THREE.IcosahedronGeometry(1, 0);
     geometries.add(unitBox); geometries.add(unitCylinder); geometries.add(crownGeometry);
@@ -106,10 +109,22 @@
       const random = seeded(seed), trunk = new THREE.Mesh(unitCylinder, trunkMat);
       trunk.position.set(x, scale * 1.35, z); trunk.scale.set(scale * .14, scale * 2.7, scale * .14); trunk.updateMatrix();
       addGeometry(unitCylinder.clone().applyMatrix4(trunk.matrix), trunkMat, x, z);
-      const crown = new THREE.Mesh(crownGeometry, foliage[Math.floor(random() * foliage.length)]);
-      crown.position.set(x, scale * 3.2, z); crown.scale.set(scale * 1.6, scale * 1.8, scale * 1.4);
-      crown.rotation.y = random() * Math.PI; crown.updateMatrix();
-      addGeometry(crownGeometry.clone().applyMatrix4(crown.matrix), crown.material, x, z);
+      if (winter && hash(seed) % 7 !== 0) {
+        metadata.leaflessTreeCount++;
+        for (let i = 0; i < 2; i++) {
+          const yaw = random() * Math.PI * 2, reach = scale * (.7 + random() * .4);
+          const branch = new THREE.Mesh(unitBox, trunkMat);
+          branch.position.set(x + Math.cos(yaw) * reach * .4, scale * (2.4 + i * .43), z + Math.sin(yaw) * reach * .4);
+          branch.scale.set(scale * .10, reach * 1.7, scale * .10); branch.rotation.set(.45 + i * .12, yaw, .5); branch.updateMatrix();
+          addGeometry(unitBox.clone().applyMatrix4(branch.matrix), trunkMat, x, z);
+        }
+        if (hash(seed) % 3 === 0) box(snowMat, x, .025, z, scale * .9, .045, scale * .75, random());
+      } else {
+        const crown = new THREE.Mesh(crownGeometry, foliage[Math.floor(random() * foliage.length)]);
+        crown.position.set(x, scale * 3.2, z); crown.scale.set(scale * 1.6, scale * 1.8, scale * 1.4);
+        crown.rotation.y = random() * Math.PI; crown.updateMatrix();
+        addGeometry(crownGeometry.clone().applyMatrix4(crown.matrix), crown.material, x, z);
+      }
     }
     function shapeFromRings(rings) {
       if (!rings.length) return null;
@@ -195,7 +210,7 @@
     for (const road of features.roads || []) allPoints.push(...featurePoints(road));
     for (const b of features.buildings || []) for (const ring of featureRings(b)) allPoints.push(...ring);
     const extents = allPoints.reduce((a, p) => ({ minX: Math.min(a.minX, p.x), maxX: Math.max(a.maxX, p.x), minZ: Math.min(a.minZ, p.z), maxZ: Math.max(a.maxZ, p.z) }), { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(extents.maxX - extents.minX + 900, extents.maxZ - extents.minZ + 900), mat('#858b88'));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(extents.maxX - extents.minX + 900, extents.maxZ - extents.minZ + 900), mat(winter ? '#aaaead' : '#858b88'));
     ground.rotation.x = -Math.PI / 2; ground.position.set((extents.minX + extents.maxX) / 2, -.32, (extents.minZ + extents.maxZ) / 2);
     geographic.add(ground); geometries.add(ground.geometry);
 
@@ -238,7 +253,7 @@
       const kind = area.kind || tags.kind;
       const isWater = kind === 'water' || tags.natural === 'water' || tags.waterway === 'riverbank' || !!tags.water;
       const urban = ['residential', 'commercial', 'retail', 'industrial', 'railway', 'religious', 'farmyard'].includes(tags.landuse) || kind === 'urban';
-      const material = isWater ? waterMat : urban ? mat('#8d9290') : kind === 'farmland' || tags.landuse === 'farmland' ? mat('#9a9b7b') : kind === 'pitch' || tags.leisure === 'pitch' ? mat('#7c9281') : kind === 'park' || tags.leisure === 'park' ? parkMat : mat('#8a9c77');
+      const material = isWater ? waterMat : urban ? mat('#9b9e9e') : kind === 'farmland' || tags.landuse === 'farmland' ? mat(winter ? '#c2bca5' : '#9a9b7b') : kind === 'pitch' || tags.leisure === 'pitch' ? mat(winter ? '#b4b8b1' : '#7c9281') : kind === 'park' || tags.leisure === 'park' ? parkMat : mat(winter ? '#b7b9ae' : '#8a9c77');
       surface(rings, material, isWater ? -.22 : -.18); metadata.areaCount++;
       if (!isWater && (kind === 'park' || tags.leisure === 'park' || tags.landuse === 'forest' || tags.natural === 'wood')) {
         const ring = rings[0], random = seeded(area.id || ring[0].x);
@@ -280,9 +295,12 @@
             for (const side of [-1, 1]) {
               strip([a, b], .11, whiteMat, y + .014, side * (width / 2 - .18));
               if (!bridge && tags.sidewalk !== 'no') {
-                strip([a, b], 1.8, sidewalkMat, y + .11, side * (width / 2 + .94));
+                strip([a, b], 2.4, sidewalkMat, y + .20, side * (width / 2 + 1.28));
                 const middleX = (a.x + b.x) / 2 + middle.nx * side * (width / 2 + .05), middleZ = (a.z + b.z) / 2 + middle.nz * side * (width / 2 + .05);
-                box(curbMat, middleX, y + .055, middleZ, .15, .13, Math.hypot(b.x - a.x, b.z - a.z) + .04, middle.yaw);
+                box(curbMat, middleX, y + .10, middleZ, .24, .22, Math.hypot(b.x - a.x, b.z - a.z) + .04, middle.yaw);
+                if (winter && hash(road.id + ':' + at + ':' + side) % 3 === 0) {
+                  strip([a, b], .34, snowMat, y + .225, side * (width / 2 + 2.34)); metadata.snowEdgeCount++;
+                }
                 metadata.curbMeters += Math.hypot(b.x - a.x, b.z - a.z);
               }
             }
@@ -731,12 +749,19 @@
         if (alternatives.length) { selected = alternatives[0]; center = { x: selected.x, z: selected.z }; source = 'mapped-path'; }
       }
       const local = toBus(center);
+      let yaw = 0;
+      if (selected) {
+        const segment = selected.segment, dx = segment.b.x - segment.a.x, dz = segment.b.z - segment.a.z;
+        const c = Math.cos(pose.yaw), s = Math.sin(pose.yaw); let localX = c * dx - s * dz, localZ = s * dx + c * dz;
+        if (localZ > 0) { localX = -localX; localZ = -localZ; }
+        if (Math.hypot(localX, localZ) > .01) yaw = Math.atan2(-localX, -localZ);
+      }
       // The public API uses a compact safe patch. constrainWalk follows a mapped
       // footway when present and rejects footprints before accepting a step.
       const breadth = source === 'mapped-path' ? 36 : 1.1;
-      return { minX: local.x - breadth, maxX: local.x + breadth, minZ: local.z - 36, maxZ: local.z + 36, spawn: [local.x, 1.42, local.z], source, center, selected };
+      return { minX: local.x - breadth, maxX: local.x + breadth, minZ: local.z - 36, maxZ: local.z + 36, spawn: [local.x, 1.42, local.z], source, center, selected, yaw };
     }
-    function getWalkArea() { walkArea = nearestWalkArea(); return { minX: walkArea.minX, maxX: walkArea.maxX, minZ: walkArea.minZ, maxZ: walkArea.maxZ, spawn: walkArea.spawn.slice(), source: walkArea.source }; }
+    function getWalkArea() { walkArea = nearestWalkArea(); return { minX: walkArea.minX, maxX: walkArea.maxX, minZ: walkArea.minZ, maxZ: walkArea.maxZ, spawn: walkArea.spawn.slice(), source: walkArea.source, yaw: walkArea.yaw }; }
     function constrainWalk(x, z) {
       if (!walkArea) walkArea = nearestWalkArea();
       let proposed = toGeographic({ x, z });

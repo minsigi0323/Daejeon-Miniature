@@ -1,4 +1,4 @@
-/* Optional authored audio effects. Missing clips leave synthesis to the host.
+/* Generated audio effects with cancellable playback and host synthesis fallback.
  * All sources route through the existing master gain; no context is created.
  * stopAll() invalidates pending work before physically stopping active audio.
  */
@@ -13,8 +13,8 @@
     const fetchAudio = options.fetch || (typeof global.fetch === 'function' ? global.fetch.bind(global) : null);
     const schedule = options.setTimeout || (typeof global.setTimeout === 'function' ? global.setTimeout.bind(global) : null);
     const unschedule = options.clearTimeout || (typeof global.clearTimeout === 'function' ? global.clearTimeout.bind(global) : null);
-    const encoded = new Map(), failed = new Map(), generations = new Map(), jobs = new Set(), engineJobs = new Map();
-    let decoded = new WeakMap(), epoch = 0, nextId = 0, disposed = false;
+    const encoded = new Map(), fetched = new Set(), fetching = new Set(), failed = new Map(), generations = new Map(), jobs = new Set(), engineJobs = new Map();
+    let decoded = new WeakMap(), ready = new WeakMap(), decoding = new WeakMap(), epoch = 0, nextId = 0, disposed = false;
     let engineDesired = { level:0, speed:0 }, fetchCount = 0, decodeCount = 0, lastError = '';
     const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
     function kindOf(value) { const key=String(value || '').trim();return Object.prototype.hasOwnProperty.call(ALIASES,key)?ALIASES[key]:key; }
@@ -45,6 +45,7 @@
     }
     function loadBytes(src) {
       if(!encoded.has(src)){
+        fetching.add(src);
         const loading=(async()=>{
           if(!fetchAudio)throw new Error('효과음 파일을 불러올 수 없습니다.');
           fetchCount++;
@@ -52,19 +53,25 @@
           if(!response||!response.ok)throw new Error('효과음 응답 '+(response&&response.status||'없음'));
           const bytes=await response.arrayBuffer();
           if(!bytes||!bytes.byteLength)throw new Error('효과음 파일이 비어 있습니다.');
+          if(!disposed)fetched.add(src);
           return bytes;
         })();
         encoded.set(src,loading);
+        loading.finally(()=>fetching.delete(src)).catch(()=>{});
         loading.catch(()=>{if(encoded.get(src)===loading)encoded.delete(src);});
       }
       return encoded.get(src);
     }
     function loadDecoded(c,src) {
       if(!decoded.has(c))decoded.set(c,new Map());
+      if(!ready.has(c))ready.set(c,new Set());
+      if(!decoding.has(c))decoding.set(c,new Set());
       const cache=decoded.get(c);
       if(!cache.has(src)){
-        const loading=(async()=>{const bytes=await loadBytes(src);if(disposed)throw new Error('효과음 재생이 종료되었습니다.');decodeCount++;const buffer=await c.decodeAudioData(bytes.slice(0));if(!buffer||!Number.isFinite(buffer.duration)||buffer.duration<=0)throw new Error('효과음 길이를 확인할 수 없습니다.');return buffer;})();
+        const pending=decoding.get(c);pending.add(src);
+        const loading=(async()=>{const bytes=await loadBytes(src);if(disposed)throw new Error('효과음 재생이 종료되었습니다.');decodeCount++;const buffer=await c.decodeAudioData(bytes.slice(0));if(!buffer||!Number.isFinite(buffer.duration)||buffer.duration<=0)throw new Error('효과음 길이를 확인할 수 없습니다.');if(!disposed)ready.get(c).add(src);return buffer;})();
         cache.set(src,loading);
+        loading.finally(()=>pending.delete(src)).catch(()=>{});
         loading.catch(()=>{if(cache.get(src)===loading)cache.delete(src);});
       }
       return cache.get(src);
@@ -98,8 +105,9 @@
     async function start(job) {
       let stage='resume';
       try{
-        if(job.context.state==='suspended'&&typeof job.context.resume==='function')await job.context.resume();
+        if(job.context.state!=='running'&&typeof job.context.resume==='function')await job.context.resume();
         if(!valid(job)){finish(job,'cancelled',false);return;}
+        if(job.context.state!=='running')throw new Error('Audio context is '+job.context.state);
         stage='load';const buffer=await loadDecoded(job.context,job.src);
         if(!valid(job)||volume(job.kind)===0||isEngineKind(job.kind)&&engineDesired.level<=0){finish(job,'cancelled',false);return;}
         stage='connect';
@@ -179,11 +187,21 @@
       }));
     }
     function sourceLabel(src){return src.startsWith('data:')?src.slice(0,src.indexOf(',')<0?40:src.indexOf(','))+' [embedded]':src;}
+    function assetState(){
+      const c=context(),available=c&&ready.get(c),pending=c&&decoding.get(c);
+      let effects;try{effects=(getManifest()||{}).effects||{};}catch(_){effects={};}
+      const items=Object.keys(effects).map(kind=>{
+        const entry=effect(kind);if(!entry)return null;
+        const src=entry.src,state=available&&available.has(src)?'ready':failed.has(src)?'failed':fetching.has(src)||pending&&pending.has(src)?'loading':fetched.has(src)?'fetched':'idle';
+        return{kind,src:sourceLabel(src),state,error:failed.get(src)||''};
+      }).filter(Boolean);
+      return{total:items.length,ready:items.filter(item=>item.state==='ready').length,loading:items.filter(item=>item.state==='loading').length,failed:items.filter(item=>item.state==='failed').length,items};
+    }
     function getState(){
       const engines=[...engineJobs.values()],primary=engineJobs.get('engine')||engineJobs.get('engineRunning')||engineJobs.get('engineIdle');
-      return{disposed,enabled:enabled(),active:jobs.size,pending:[...jobs].filter(job=>job.state==='loading').length,playing:[...jobs].filter(job=>job.state==='playing').length,clips:[...jobs].map(job=>({id:job.id,kind:job.kind,src:sourceLabel(job.src),state:job.state,loop:job.loop,startedAt:job.startedAt})),engine:{level:engineDesired.level,speed:engineDesired.speed,playing:engines.some(job=>job.state==='playing'),loading:engines.some(job=>job.state==='loading'),rate:primary?primary.rate:null,stems:engines.map(job=>({kind:job.kind,state:job.state,weight:job.weight,rate:job.rate}))},cachedSources:encoded.size,fetchCount,decodeCount,failedSources:failed.size,lastError};
+      return{disposed,enabled:enabled(),active:jobs.size,pending:[...jobs].filter(job=>job.state==='loading').length,playing:[...jobs].filter(job=>job.state==='playing').length,clips:[...jobs].map(job=>({id:job.id,kind:job.kind,src:sourceLabel(job.src),state:job.state,loop:job.loop,startedAt:job.startedAt})),engine:{level:engineDesired.level,speed:engineDesired.speed,playing:engines.some(job=>job.state==='playing'),loading:engines.some(job=>job.state==='loading'),rate:primary?primary.rate:null,stems:engines.map(job=>({kind:job.kind,state:job.state,weight:job.weight,rate:job.rate}))},cachedSources:encoded.size,fetchCount,decodeCount,failedSources:failed.size,lastError,assets:assetState()};
     }
-    function dispose(){if(disposed)return;stopAll();disposed=true;encoded.clear();failed.clear();decoded=new WeakMap();}
+    function dispose(){if(disposed)return;stopAll();disposed=true;encoded.clear();fetched.clear();fetching.clear();failed.clear();decoded=new WeakMap();ready=new WeakMap();decoding=new WeakMap();}
     return{play,preload,setEngine,stopAll,getState,dispose};
   }
   global.Bus108GeneratedSounds=Object.freeze({create});

@@ -2,15 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#283c3d"><meta name="description" content="108번 버스에 잠깐 앉아, 조금 이상하고 평화로운 대전을 지나갑니다.">
+<meta name="theme-color" content="#344958"><meta name="description" content="겨울의 대전 108번 버스. 창가에서 머물고, 정류장 보도를 걷는 PS1 스타일의 느린 풍경입니다.">
 <title>108 · 느린 대전</title>
-<link rel="stylesheet" href="style.css?v=eleven-audio-1"><link rel="stylesheet" href="events.css?v=eleven-audio-1">
+<link rel="stylesheet" href="style.css?v=winter-20261203-2"><link rel="stylesheet" href="events.css?v=winter-20261203-2">
 </head>
 <body>
 <canvas id="scene" tabindex="0" aria-label="실제 108번 구간을 따라가는 PS1 스타일 대전 풍경"></canvas>
 <div id="film-grain" aria-hidden="true"></div>
 <header id="journey-header">
- <div class="brand"><span class="route-number">108</span><div><h1>느린 대전</h1><p>월평역에서 충남대산학연까지</p></div></div>
+ <div class="brand"><span class="route-number">108</span><div><h1>느린 대전</h1><p>겨울 · 월평역에서 충남대산학연까지</p></div></div>
  <div class="journey-meta"><span class="live-mark" aria-hidden="true"></span><div><span id="next-stop">월평역을 지나는 중</span><small id="journey-time">잠깐 앉아 있어도 괜찮아요</small></div></div>
 </header>
 <button id="route-button" type="button">지금 지나는 길</button>
@@ -21,6 +21,7 @@
 <div id="quiet-caption" aria-live="polite"></div>
 <section id="broadcast-caption" aria-label="버스 방송 자막" hidden><span id="broadcast-kind">정류장 안내</span><p id="broadcast-text"></p></section>
 <div id="hint">드래그로 둘러보기 · 좌석을 바꿔 다른 풍경을 만나세요</div>
+<aside id="walk-panel" aria-label="보도 산책 안내" hidden><strong>잠깐 산책 중</strong><span>WASD · 방향키로 걷기</span><small id="walk-distance" aria-live="off">정류장에서 0m</small></aside>
 <nav id="ride-controls" aria-label="버스 탑승 조작">
  <button id="look-window" title="창밖 바라보기"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></svg><span>창밖</span></button>
  <button id="look-front" title="통로 바라보기"><svg viewBox="0 0 24 24"><path d="m8 21 2-18h4l2 18M4 21h16M4 9h4M16 9h4"/></svg><span>통로</span></button>
@@ -33,7 +34,7 @@
 <section id="welcome" class="overlay" aria-labelledby="welcome-title">
  <div class="welcome-card"><div class="ticket-top"><span>DAEJEON · SLOW RIDE</span><span>NO. 108</span></div>
  <div class="welcome-number">108<span>번</span></div><h2 id="welcome-title">익숙한 길을,<br>조금 천천히.</h2>
- <p>월평역 · 유림공원 · 다솔아파트 · 충남대산학연<br>실제 길과 건물 배치로 만든 작은 대전입니다.<br>창밖에는 걷는 사람들, 차 안에는 함께 탄 승객들.<br>가끔은 고양이도 함께 탑니다.</p>
+ <p>월평역 · 유림공원 · 다솔아파트 · 충남대산학연<br>잔설이 남은 겨울의 대전을 지나갑니다.<br>정류장에 내려 보도를 천천히 걸어도 좋아요.<br>회색·검정·치즈 고양이가 가끔 함께 탑니다.</p>
  <button id="board-button" class="primary" disabled aria-busy="true">도심을 불러오는 중…</button>
  <button id="board-quiet" class="quiet-board" disabled>조용히 타기</button>
  <div class="ticket-bottom"><span>실제 구간 약 2km · 혼자 타는 시제품</span><span>서두르지 않아도 됩니다</span></div></div>
@@ -42,5 +43,5 @@
  <section id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1"><button id="drawer-close" class="icon-close" aria-label="창 닫기">×</button><p id="drawer-kicker" class="kicker">108번의 작은 선택</p><h2 id="drawer-title"></h2><div id="drawer-body"></div></section>
 </div>
 <div id="fatal-error" class="overlay" hidden><section class="welcome-card"><h2>버스 화면을 열지 못했어요.</h2><p>WebGL을 지원하는 브라우저에서 다시 열어 주세요.</p><button id="reload-button" class="primary">다시 열기</button><p id="fatal-detail" class="muted"></p></section></div>
-<script src="vendor/three-r128.min.js?v=eleven-audio-1"></script><script src="bus.js?v=eleven-audio-1"></script><script src="world.js?v=eleven-audio-1"></script><script src="geographic-data.js?v=eleven-audio-1"></script><script src="world-geographic.js?v=eleven-audio-1"></script><script src="urban-traffic.js?v=eleven-audio-1"></script><script src="roadworks.js?v=eleven-audio-1"></script><script src="urban-frontage.js?v=eleven-audio-1"></script><script src="route-ride.js?v=eleven-audio-1"></script><script src="route-panel.js?v=eleven-audio-1"></script><script src="vader.js?v=eleven-audio-1"></script><script src="cabin-sounds.js?v=eleven-audio-1"></script><script src="events.js?v=eleven-audio-1"></script><script src="audio-manifest.js?v=eleven-audio-1"></script><script src="announcements.js?v=eleven-audio-1"></script><script src="people-model.js?v=eleven-audio-1"></script><script src="cabin-passengers.js?v=eleven-audio-1"></script><script src="street-pedestrians.js?v=eleven-audio-1"></script><script src="boarding-passengers.js?v=eleven-audio-1"></script><script src="generated-sounds.js?v=eleven-audio-1"></script><script src="main.js?v=eleven-audio-1"></script>
+<script src="vendor/three-r128.min.js?v=winter-20261203-2"></script><script src="bus.js?v=winter-20261203-2"></script><script src="world.js?v=winter-20261203-2"></script><script src="geographic-data.js?v=winter-20261203-2"></script><script src="world-geographic.js?v=winter-20261203-2"></script><script src="urban-traffic.js?v=winter-20261203-2"></script><script src="roadworks.js?v=winter-20261203-2"></script><script src="urban-frontage.js?v=winter-20261203-2"></script><script src="route-ride.js?v=winter-20261203-2"></script><script src="route-panel.js?v=winter-20261203-2"></script><script src="vader.js?v=winter-20261203-2"></script><script src="cabin-sounds.js?v=winter-20261203-2"></script><script src="events.js?v=winter-20261203-2"></script><script src="audio-manifest.js?v=winter-20261203-2"></script><script src="announcements.js?v=winter-20261203-2"></script><script src="people-model.js?v=winter-20261203-2"></script><script src="cabin-passengers.js?v=winter-20261203-2"></script><script src="street-pedestrians.js?v=winter-20261203-2"></script><script src="boarding-passengers.js?v=winter-20261203-2"></script><script src="generated-sounds.js?v=winter-20261203-2"></script><script src="main.js?v=winter-20261203-2"></script>
 </body></html>

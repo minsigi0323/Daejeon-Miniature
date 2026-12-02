@@ -163,5 +163,27 @@ function environment(effects,settings={}){
   request.resolve({ok:true,arrayBuffer:()=>Promise.resolve(new ArrayBuffer(8))});await flush();await flush();assert.equal(e.context.sources.length,3);assert.equal(e.context.decodes,1);assert(e.player.play('card'));assert.equal(e.player.getState().active,3);
   e.context.sources[0].onended();assert(e.player.play('card'));await flush();assert.equal(e.context.sources.length,4);assert.equal(e.player.getState().active,3);e.player.dispose();pass('The card cap counts loading and playing nodes together and reuses an ended slot');
  }
+ {
+  const request=deferred(),decode=deferred(),e=environment({card:{src:'audio/card.wav'},absent:{src:null}},{fetch:()=>request.promise});
+  e.context.decodeImpl=()=>decode.promise;const pending=e.player.preload();
+  assert.equal(e.player.getState().assets.total,1);assert.equal(e.player.getState().assets.loading,1);assert.equal(e.player.getState().assets.ready,0);
+  request.resolve({ok:true,arrayBuffer:()=>Promise.resolve(new ArrayBuffer(8))});await flush();
+  assert.equal(e.player.getState().assets.loading,1,'fetched bytes are not yet decoded audio');assert.equal(e.context.sources.length,0);
+  decode.resolve({duration:1});await pending;
+  assert.equal(e.player.getState().assets.ready,1);assert.equal(e.player.getState().assets.loading,0);assert.equal(e.context.sources.length,0);
+  e.player.dispose();pass('Asset readiness distinguishes loading, decoding and ready clips without claiming silent preload is playback');
+ }
+ {
+  const e=environment({meow:{src:'audio/missing-cat.mp3'}},{fetch:()=>Promise.resolve({ok:false,status:404})});
+  await e.player.preload();assert.equal(e.player.getState().assets.failed,1);assert.equal(e.player.getState().assets.ready,0);assert.match(e.player.getState().assets.items[0].error,/404/);
+  e.setFetch(()=>Promise.resolve({ok:true,arrayBuffer:()=>Promise.resolve(new ArrayBuffer(8))}));await e.player.preload();
+  assert.equal(e.player.getState().assets.failed,0);assert.equal(e.player.getState().assets.ready,1);
+  e.player.dispose();pass('Detailed asset errors identify failed files and clear when a new preload repairs them');
+ }
+ {
+  const e=environment({bell:{src:'audio/bell.wav'}});e.context.state='suspended';e.context.resumeImpl=()=>Promise.resolve();
+  assert(e.player.play('bell'));await flush();assert.equal(e.context.sources.length,0);assert.equal(e.player.getState().playing,0);assert.equal(e.fetchCount,0);assert.match(e.player.getState().lastError,/suspended/);
+  e.player.dispose();pass('An audio context that remains suspended never creates a falsely playing effect node');
+ }
  console.log(JSON.stringify({result:'PASS',checks:checks.length,limitation:'WebAudio/fetch are deterministic test doubles; actual clip content and speaker output require separate browser verification.'},null,2));
 })().catch(error=>{console.error(error);process.exitCode=1;});

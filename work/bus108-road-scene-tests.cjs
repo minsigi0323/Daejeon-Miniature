@@ -19,18 +19,18 @@ assert(world.metadata.streetTreeCount > 20, 'route streets have curbside vegetat
 assert(world.metadata.curbMeters > 1000, 'roadways have raised pavement edges');
 assert.equal(world.metadata.trafficCount, 12);
 const ground = world.group.children[0].children.find(object => object.isMesh && !object.isInstancedMesh);
-assert.equal(ground.material.color.getHexString(), '858b88', 'unspecified city ground is neutral paving rather than grass');
+assert.equal(ground.material.color.getHexString(), 'aaaead', 'winter city ground remains paving rather than summer grass');
 const colours = new Set(); let texturedRoad = false, texturedPavement = false, triangles = 0;
 world.group.traverse(object => {
   if (!object.isMesh) return;
   colours.add(object.material.color.getHexString());
-  if (object.material.color.getHexString() === '6b706b') texturedRoad ||= !!object.material.map;
-  if (object.material.color.getHexString() === '969fa1') texturedPavement ||= !!object.material.map;
+  if (object.material.color.getHexString() === '56616c') texturedRoad ||= !!object.material.map;
+  if (object.material.color.getHexString() === 'bcada7') texturedPavement ||= !!object.material.map;
   const p = object.geometry.getAttribute('position'); triangles += (object.geometry.index ? object.geometry.index.count : p.count) / 3 * (object.isInstancedMesh ? object.count : 1);
 });
 assert(texturedRoad && texturedPavement, 'asphalt and sidewalks retain distinct surface textures');
-assert(colours.has('8d9290'), 'mapped residential and commercial land uses are paved city blocks');
-assert(triangles < 205000, 'road furniture and ambient traffic remain within the geometry budget');
+assert(colours.has('9b9e9e'), 'mapped residential and commercial land uses are paved city blocks');
+assert(triangles < 230000, 'road furniture and ambient traffic remain within the geometry budget');
 
 const segments = [];
 for (const road of data.features.roads) {

@@ -3,7 +3,9 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const crypto=require('node:crypto');
 const base=path.join(__dirname,'bus108/dist'),RealThree=require(path.join(base,'vendor/three-r128.min.js'));
+function createHarness(options={}){
 const byId=new Map(),raf=[],timers=new Map(),errors=[],controllers={},trace=[],audioRequests=[];
+const windowListeners=new Map(),documentListeners=new Map();
 let now=0,timerId=0;
 const paint=new Proxy({}, {get:(o,k)=>k==='measureText'?()=>({width:90}):/^create.*Gradient$/.test(k)?()=>({addColorStop(){}}):o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 class Element{
@@ -23,19 +25,19 @@ class Element{
  focus(){document.activeElement=this;}closest(){return null;}getContext(){return paint;}setPointerCapture(){}
 }
 const body=new Element('body');
-const document={body,activeElement:body,createElement:tag=>new Element(tag),addEventListener(){},querySelector(selector){const match=/^#([\w-]+)(?:\s+(.+))?$/.exec(selector);if(!match)return null;const element=byId.get(match[1]);if(!element)return null;if(!match[2])return element;if(!element.nodes.has(match[2])){const child=new Element(match[2]);element.nodes.set(match[2],child);element.appendChild(child);}return element.nodes.get(match[2]);}};
-for(const match of fs.readFileSync(path.join(base,'index.html'),'utf8').matchAll(/\bid="([^"]+)"/g)){const element=new Element(match[1]==='scene'?'canvas':'div');element.id=match[1];body.appendChild(element);}
+const document={body,activeElement:body,createElement:tag=>new Element(tag),addEventListener(type,listener){if(!documentListeners.has(type))documentListeners.set(type,[]);documentListeners.get(type).push(listener);},querySelector(selector){const match=/^#([\w-]+)(?:\s+(.+))?$/.exec(selector);if(!match)return null;const element=byId.get(match[1]);if(!element)return null;if(!match[2])return element;if(!element.nodes.has(match[2])){const child=new Element(match[2]);element.nodes.set(match[2],child);element.appendChild(child);}return element.nodes.get(match[2]);}};
+for(const match of fs.readFileSync(path.join(base,'index.html'),'utf8').matchAll(/<([a-z][\w-]*)\b[^>]*\bid="([^"]+)"[^>]*>/gi)){const element=new Element(match[1]);element.id=match[2];element.hidden=/\shidden(?:\s|>|=)/i.test(match[0]);body.appendChild(element);}
 for(const id of ['drawer-overlay','fatal-error','broadcast-caption','interaction'])byId.get(id).hidden=true;
-class Renderer{constructor(options){this.domElement=options.canvas;}setPixelRatio(){}setSize(){}setRenderTarget(){}render(){}}
+class Renderer{constructor(options){this.domElement=options.canvas;controllers.renderer=this;}setPixelRatio(){}setSize(){}setRenderTarget(){}render(scene,camera){if(camera.isPerspectiveCamera){controllers.scene=scene;controllers.camera=camera;camera.updateMatrixWorld(true);}}}
 class AudioParam{constructor(value=0){this.value=value;}setTargetAtTime(value){this.value=value;}setValueAtTime(value){this.value=value;}linearRampToValueAtTime(value){this.value=value;}exponentialRampToValueAtTime(value){this.value=value;}}
 class AudioNode{constructor(){this.gain=new AudioParam();this.frequency=new AudioParam();this.playbackRate=new AudioParam(1);}connect(node){return node;}disconnect(){}start(){}stop(){if(this.onended)this.onended();}}
 class AudioContext{constructor(){this.state='running';this.sampleRate=8000;this.currentTime=0;this.destination=new AudioNode();}resume(){this.state='running';return Promise.resolve();}createGain(){return new AudioNode();}createBuffer(channels,length,sampleRate){return{duration:length/sampleRate,getChannelData:()=>new Float32Array(length)};}createBufferSource(){return new AudioNode();}createBiquadFilter(){return new AudioNode();}createOscillator(){return new AudioNode();}decodeAudioData(){return Promise.resolve({duration:1});}}
 const THREE={...RealThree,WebGLRenderer:Renderer};
-const scope={document,THREE,AudioContext,Math,Number,Object,Float32Array,Uint16Array,Uint32Array,Map,Set,WeakMap,Blob,URL:{createObjectURL:()=> 'blob:integration-test'},innerWidth:1200,innerHeight:800,matchMedia:()=>({matches:false}),performance:{now:()=>now},requestAnimationFrame:callback=>raf.push(callback),addEventListener(){},setTimeout:callback=>{timers.set(++timerId,callback);return timerId;},clearTimeout:id=>timers.delete(id),console:{...console,error:(...args)=>errors.push(args.map(String).join(' '))}};scope.window=scope;
+const scope={document,THREE,AudioContext,Math:options.math||Math,Number,Object,Float32Array,Uint16Array,Uint32Array,Map,Set,WeakMap,Blob,URL:{createObjectURL:()=> 'blob:integration-test'},innerWidth:1200,innerHeight:800,matchMedia:()=>({matches:false}),performance:{now:()=>now},requestAnimationFrame:callback=>raf.push(callback),addEventListener(type,listener){if(!windowListeners.has(type))windowListeners.set(type,[]);windowListeners.get(type).push(listener);},setTimeout:callback=>{timers.set(++timerId,callback);return timerId;},clearTimeout:id=>timers.delete(id),console:{...console,error:(...args)=>errors.push(args.map(String).join(' '))}};scope.window=scope;
 vm.createContext(scope);
 const files=['geographic-data.js','bus.js','world-geographic.js','urban-traffic.js','roadworks.js','urban-frontage.js','people-model.js','cabin-passengers.js','street-pedestrians.js','boarding-passengers.js','vader.js','cabin-sounds.js','events.js','audio-manifest.js','announcements.js','generated-sounds.js','route-ride.js','route-panel.js'];
 for(const file of files)vm.runInContext(fs.readFileSync(path.join(base,file),'utf8'),scope,{filename:file});
-for(const[name,key]of[['Bus108Model','bus'],['Bus108Ride','ride'],['Bus108BoardingPassengers','service'],['Bus108CabinPassengers','cabin'],['Bus108StreetPedestrians','street'],['Bus108Events','events'],['Bus108GeneratedSounds','generated'],['Bus108Announcements','announcements']]){
+for(const[name,key]of[['Bus108Model','bus'],['Bus108Ride','ride'],['Bus108GeographicWorld','world'],['Bus108BoardingPassengers','service'],['Bus108CabinPassengers','cabin'],['Bus108StreetPedestrians','street'],['Bus108Events','events'],['Bus108GeneratedSounds','generated'],['Bus108Announcements','announcements']]){
  const original=scope[name];scope[name]={...original,create(...args){const instance=original.create(...args);controllers[key]=instance;if(key==='ride'){const update=instance.update;instance.update=(dt,options)=>{const before=instance.getState(),busy=controllers.service&&controllers.service.isBusy(),result=update(dt,options);trace.push({beforeDistance:before.distance,afterDistance:result.distance,busy,paused:!!options.paused,phase:result.phase,speed:result.speed});if(trace.length>30000)trace.shift();return result;};}if(key==='generated'){instance.play=kind=>{audioRequests.push({kind,at:now});return true;};instance.preload=()=>Promise.resolve([]);instance.setEngine=()=>true;}return instance;}};
 }
 const mainSource=fs.readFileSync(path.join(base,'main.js'),'utf8');
@@ -50,6 +52,13 @@ function eventChoice(type){click('more-button');const item=byId.get('drawer-body
 function togglePause(){click('more-button');click('pause-toggle');click('drawer-close');return frame();}
 function peopleTransforms(){const result=[];for(const root of [controllers.cabin.group,controllers.street.group,controllers.service.cabinGroup,controllers.service.streetGroup]){root.traverse(object=>{if(object.isGroup)result.push(object.uuid,...object.position.toArray(),...object.rotation.toArray().slice(0,3));});}return JSON.stringify(result);}
 function noTemporaryReservations(){assert(controllers.cabin.getSeats().every(s=>!s.reserved||s.permanent),'temporary seat ownership released');}
+function dispatch(target,type,details={}){const event={target:document.activeElement,defaultPrevented:false,preventDefault(){this.defaultPrevented=true;},stopPropagation(){},...details};const callbacks=target==='window'?windowListeners.get(type)||[]:target==='document'?documentListeners.get(type)||[]:[target.listeners[type]].filter(Boolean);assert(callbacks.length,'production event handler is installed: '+type);for(const callback of callbacks)callback(event);return event;}
+function destroy(){for(const key of ['service','street','cabin','events','generated','announcements']){const item=controllers[key];if(item&&typeof item.dispose==='function')item.dispose();else if(item&&typeof item.destroy==='function')item.destroy();}}
+return {scope,document,Element,byId,raf,timers,errors,controllers,trace,audioRequests,mainSource,frame,run,zeroFrame,click,selectStop,eventChoice,togglePause,peopleTransforms,noTemporaryReservations,dispatch,destroy,state:()=>scope.Bus108Experience.getState()};
+}
+module.exports={createHarness};
+if(require.main===module){
+const {scope,byId,errors,controllers,trace,audioRequests,mainSource,frame,run,zeroFrame,click,selectStop,eventChoice,togglePause,peopleTransforms,noTemporaryReservations}=createHarness();
 const results=[];
 function test(name,action){action();results.push(name);}
 test('Welcome screen freezes people before boarding',()=>{frame();const positions=peopleTransforms(),street=controllers.street.getState(),cabin=controllers.cabin.getState();run(3);assert.equal(peopleTransforms(),positions);assert.equal(controllers.cabin.getState().time,cabin.time);assert.equal(controllers.street.getState().elapsed,street.elapsed);assert.equal(controllers.service.getState().busy,false);assert.equal(controllers.ride.getState().distance,0);});
@@ -104,3 +113,4 @@ const busyFrames=trace.filter(t=>t.busy);assert(busyFrames.every(t=>t.paused&&Ma
 assert.equal(errors.length,0);
 controllers.service.dispose();controllers.street.dispose();controllers.cabin.dispose();
 console.log(JSON.stringify({result:'PASS',mainSourceSha256:crypto.createHash('sha256').update(mainSource).digest('hex'),checks:results,framesChecked:trace.length,busyFrames:busyFrames.length,maximumBusySeconds:results.maximumBusySeconds,initialPassengers:8,observedCardEvents,simultaneousCardRequests,farAnnouncementFrames,nearAnnouncementRemaining,limitations:['Production main and real scene logic executed; DOM paint, GPU render and audio output are stubbed at the generated-audio boundary.','Normal passenger boarding is intentionally limited to the two source stops with safe curb access.','Clip fetch/decode/cancel behavior is covered separately by bus108-generated-sounds-tests.cjs.']},null,2));
+}

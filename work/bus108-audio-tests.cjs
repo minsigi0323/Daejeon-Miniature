@@ -110,6 +110,7 @@ function environment(overrides = {}) {
   {
     const e = environment({ src: 'audio/test.mp3' }); e.controller.setEnabled(true); e.controller.playAnnouncement(); await flush(); await flush();
     assert.equal(e.context.sources.length, 1); assert.equal(e.context.sources[0].started, true);
+    assert.equal(e.context.sources[0].at,e.context.currentTime+1,'station words leave the attention chime one second to ring');
     assert.equal(e.context.filters[0].type, 'highpass'); assert.equal(e.context.filters[0].frequency.value, 170);
     assert.equal(e.context.filters[1].type, 'lowpass'); assert.equal(e.context.filters[1].frequency.value, 4500);
     e.controller.setOnFoot(true); assert.equal(e.context.sources[0].stopped, true); assert.equal(e.controller.getState().playing, false);
@@ -166,7 +167,7 @@ function environment(overrides = {}) {
   {
     const e = environment({ src: 'audio/test.mp3' }); e.controller.setEnabled(true); e.controller.playAnnouncement(); await flush(); await flush();
     const sourceNode = e.context.sources[0];
-    e.advance(8);
+    e.advance(7.75);assert(e.controller.getState().current,'the clip watchdog includes its chime lead');e.advance(.25);
     assert.equal(sourceNode.stopped, true, 'clip watchdog must stop a source that never emitted onended');
     assert.equal(sourceNode.onended, null, 'forced source stop cannot re-enter normal completion');
     assert.equal(e.controller.getState().current, null);
@@ -176,6 +177,60 @@ function environment(overrides = {}) {
     const e = environment(); e.controller.setEnabled(true); e.controller.playAnnouncement(); e.speech.end();
     assert.equal(e.speech.cancels, 0, 'normal utterance completion does not cancel unrelated or subsequent speech');
     e.controller.destroy(); pass('Normal speech completion does not call the watchdog cancellation path');
+  }
+  {
+    const e = environment(); e.controller.setEnabled(true);
+    for(let i=0;i<4;i++)e.controller.update({dt:.1,wallDt:1,stopIndex:0});
+    assert.equal(e.speech.items.length,0);assert.equal(e.controller.getState().elapsed,4);
+    e.controller.update({dt:.1,wallDt:1,stopIndex:0});assert.equal(e.speech.items.length,1);
+    e.speech.end();for(let i=0;i<75;i++)e.controller.update({dt:.1,wallDt:1,stopIndex:0});
+    assert.equal(e.controller.getState().current.kind,'advertisement');assert.equal(e.controller.getState().elapsed,80);
+    e.controller.destroy();pass('Actual audio seconds preserve initial and advertisement timing when physics runs at one-tenth speed');
+  }
+  {
+    const e=environment();e.controller.setEnabled(true);e.controller.update({dt:.1,wallDt:5000,stopIndex:0});
+    assert.equal(e.controller.getState().elapsed,.25,'a long suspended-tab gap cannot fast-forward the audio queue');
+    e.controller.setPaused(true);e.controller.update({dt:.1,wallDt:1,stopIndex:0});assert.equal(e.controller.getState().elapsed,.25);
+    e.controller.destroy();pass('Wall-time scheduling still freezes during pause and rejects stale background catch-up');
+  }
+  {
+    const e=environment({src:'audio/test.mp3'}),results=await e.controller.preload();
+    assert.equal(results.length,5);assert(results.every(item=>item.available));
+    assert.equal(e.context.sources.length,0);assert.equal(e.speech.items.length,0);assert.equal(e.controller.getState().enabled,false);
+    assert.equal(e.controller.getState().clipAssets.ready,5);assert.equal(e.fetches,1,'shared sources preload once');
+    e.controller.setEnabled(true);e.controller.playAnnouncement();await flush();await flush();
+    assert.equal(e.fetches,1);assert.equal(e.controller.getState().current.source,'clip');assert.equal(e.controller.getState().lastPlaybackSource,'clip');
+    e.controller.destroy();pass('Voice preload is silent, exposes real decoded readiness and shares its cache with playback');
+  }
+  {
+    const manifest={stops:[{id:'first',text:'First',src:'first.mp3'}],advertisements:[{id:'ad',text:'Ad',src:'ad.mp3'}],notices:[]};
+    const e=environment({manifest});let results=await e.controller.preload('ad');
+    assert.equal(results.length,1);assert.equal(results[0].id,'ad');assert.equal(e.controller.getState().clipAssets.ready,1);
+    results=await e.controller.preload('announcement');assert.equal(results.length,1);assert.equal(results[0].id,'first');assert.equal(e.controller.getState().clipAssets.ready,2);
+    e.controller.destroy();pass('Individual IDs and broadcast channels can preload without fetching unrelated voices');
+  }
+  {
+    const e=environment({src:'missing.mp3',fetch:()=>Promise.resolve({ok:false,status:404})});
+    const results=await e.controller.preload();assert(results.every(item=>!item.available));
+    assert.equal(e.controller.getState().clipAssets.failed,5);assert.equal(e.speech.items.length,0);
+    e.controller.setEnabled(true);e.controller.playAnnouncement();await flush();await flush();
+    assert.equal(e.controller.getState().current.source,'browser-speech');assert.equal(e.controller.getState().lastPlaybackSource,'browser-speech');
+    assert.match(e.controller.getState().current.fallbackReason,/404/);assert.match(e.controller.getState().error,/기기 음성/);assert.equal(e.controller.getState().clipAssets.fallbackCount,1);
+    assert(!e.states.some(state=>state.playing&&state.source==='clip'));
+    e.controller.destroy();pass('File failures disclose the real failure and device-voice fallback rather than claim generated playback');
+  }
+  {
+    const context=new Context();context.state='suspended';context.resume=()=>Promise.resolve();
+    const e=environment({src:'test.mp3',context});e.controller.setEnabled(true);e.controller.playAnnouncement();await flush();await flush();
+    assert.equal(context.sources.length,0);assert.equal(e.controller.getState().current.source,'browser-speech');
+    assert.match(e.controller.getState().current.fallbackReason,/suspended/);
+    e.controller.destroy();pass('A context that never resumes cannot be reported as generated audio playing');
+  }
+  {
+    const context=new Context(),create=context.createBufferSource.bind(context);context.createBufferSource=()=>{const node=create();node.start=()=>{throw new Error('start blocked');};return node;};
+    const e=environment({src:'test.mp3',context});e.controller.setEnabled(true);e.controller.playAnnouncement();await flush();await flush();
+    assert(!e.states.some(state=>state.playing&&state.source==='clip'));assert.equal(e.controller.getState().current.source,'browser-speech');assert.match(e.controller.getState().current.fallbackReason,/start blocked/);
+    e.controller.destroy();pass('A failed source start never emits a false generated-playback status');
   }
   console.log(JSON.stringify({ result: 'PASS', checks: tests.length, limitation: 'Speech and WebAudio are deterministic test doubles; actual speaker output requires browser QA.' }, null, 2));
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -218,9 +218,9 @@
     }
     const vehicleMaterial = new THREE.MeshLambertMaterial({ vertexColors: true }); materials.add(vehicleMaterial);
     const specifications = [
-      { type: 'sedan', count: 22, width: 1.80, length: 4.25 }, { type: 'suv', count: 10, width: 1.89, length: 4.65 },
-      { type: 'taxi', count: 8, width: 1.80, length: 4.25 }, { type: 'delivery', count: 8, width: 1.92, length: 5.0 },
-      { type: 'bus', color: '#276da9', count: 4, width: 2.55, length: 11.7 }, { type: 'bus', color: '#5d9565', count: 4, width: 2.55, length: 11.7 }
+      { type: 'sedan', count: 40, width: 1.80, length: 4.25 }, { type: 'suv', count: 18, width: 1.89, length: 4.65 },
+      { type: 'taxi', count: 10, width: 1.80, length: 4.25 }, { type: 'delivery', count: 12, width: 1.92, length: 5.0 },
+      { type: 'bus', color: '#276da9', count: 6, width: 2.55, length: 11.7 }, { type: 'bus', color: '#5d9565', count: 6, width: 2.55, length: 11.7 }
     ];
     const batches = [], actors = [], initialPlayer = samplePlayer(0), playerTrackPositions = new Map(tracks.map(track => [track.id, track.project(initialPlayer)]));
     const palette = ['#dce0da', '#a8b5b9', '#71888e', '#67727d', '#8c847b', '#c9c7b9'];
@@ -229,12 +229,12 @@
       const mesh = new THREE.InstancedMesh(vehicleGeometry(spec.type, spec.color), vehicleMaterial, spec.count); mesh.name = 'city traffic ' + spec.type + (spec.color || ''); mesh.frustumCulled = false; group.add(mesh); batches.push(mesh);
       for (let index = 0; index < spec.count; index++) {
         const isBus = spec.type === 'bus', ordinal = isBus ? busSerial++ : carSerial++;
-        const trackId = isBus ? ordinal < 4 ? 'opposite' : ordinal < 6 ? 'adjacent' : 'following' : ordinal % 4 < 2 ? 'opposite' : ordinal % 4 === 2 ? 'adjacent' : 'following';
+        const trackId = isBus ? ordinal < 4 ? 'opposite' : ordinal < 6 ? 'adjacent' : ordinal < 8 ? 'following' : ordinal < 10 ? 'opposite' : ordinal === 10 ? 'adjacent' : 'following' : ordinal % 4 < 2 ? 'opposite' : ordinal % 4 === 2 ? 'adjacent' : 'following';
         const track = byTrack.get(trackId) || tracks[0], anchor = playerTrackPositions.get(track.id);
         let offset;
-        if (isBus) offset = track.kind === 'opposite' ? -155 - ordinal * 470 : ordinal % 2 ? 150 : -150;
-        else if (track.kind === 'opposite') offset = -45 - Math.floor(ordinal / 4) * 82 - (ordinal % 2) * 38;
-        else offset = ordinal % 8 < 4 ? 35 + Math.floor(ordinal / 8) * 205 : -45 - Math.floor(ordinal / 8) * 205;
+        if (isBus) offset = track.kind === 'opposite' ? -155 - ordinal * 220 : ordinal % 2 ? 165 + Math.floor(ordinal / 4) * 100 : -165 - Math.floor(ordinal / 4) * 100;
+        else if (track.kind === 'opposite') offset = -38 - Math.floor(ordinal / 4) * 58 - (ordinal % 2) * 27;
+        else offset = ordinal % 8 < 4 ? 30 + Math.floor(ordinal / 8) * 115 : -38 - Math.floor(ordinal / 8) * 115;
         const pacing = isBus && ordinal === 4;
         if (pacing) offset = 2;
         const distance = mod(anchor + offset, track.length);
@@ -303,7 +303,7 @@
             maximum = Math.min(maximum, Math.max(0, gap - 5)); desired = Math.min(desired, Math.max(0, (gap - 10) * .65));
           }
           const playerStation = playerStations.get(actor.track.id);
-          if (actor.track.kind !== 'opposite' && playerStation.at > actor.distance && playerStation.at - actor.distance < 100 && playerStation.lateralDistance < (actor.width + 2.55) / 2 + .35) {
+          if (actor.track.kind !== 'opposite' && playerStation.at > actor.distance && playerStation.at - actor.distance < 100 && playerStation.lateralDistance < (actor.width + 2.55) / 2 + .75) {
             // Arc distance remains valid through a turn while a tangent-only
             // front/behind test briefly points outside the bending lane.
             const gap = playerStation.at - actor.distance - (actor.length + 12.2) / 2;
@@ -311,7 +311,7 @@
           }
           const dx = player.x - actor.pose.x, dz = player.z - actor.pose.z;
           const forward = -dx * Math.sin(actor.pose.yaw) - dz * Math.cos(actor.pose.yaw), lateral = dx * Math.cos(actor.pose.yaw) - dz * Math.sin(actor.pose.yaw);
-          if (forward > 0 && Math.abs(lateral) < (actor.width + 2.55) / 2 + .3 && Math.cos(actor.pose.yaw - player.yaw) > .6) {
+          if (forward > 0 && Math.abs(lateral) < (actor.width + 2.55) / 2 + .75 && Math.cos(actor.pose.yaw - player.yaw) > .6) {
             const gap = forward - (actor.length + 12.2) / 2;
             maximum = Math.min(maximum, Math.max(0, gap - 5)); desired = Math.min(desired, Math.max(0, (gap - 10) * .65));
           }
