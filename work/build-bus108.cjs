@@ -104,7 +104,7 @@ function buildStandaloneHtml(sourceHtml, directory) {
 function main() {
   const htmlPath = path.join(dist, 'index.html');
   const readme = path.join(project, 'README.txt');
-  const required = ['index.html', 'style.css', 'events.css', 'vendor/three-r128.min.js', 'vendor/THREE-LICENSE.txt', 'bus.js', 'world.js', 'world-geographic.js', 'urban-traffic.js', 'roadworks.js', 'urban-frontage.js', 'people-model.js', 'cabin-passengers.js', 'street-pedestrians.js', 'boarding-passengers.js', 'geographic-data.js', 'route-ride.js', 'route-panel.js', 'vader.js', 'cabin-sounds.js', 'generated-sounds.js', 'events.js', 'audio-manifest.js', 'announcements.js', 'main.js'];
+  const required = ['index.html', 'style.css', 'events.css', 'vendor/three-r128.min.js', 'vendor/THREE-LICENSE.txt', 'bus.js', 'world.js', 'world-geographic.js', 'urban-traffic.js', 'roadworks.js', 'urban-frontage.js', 'people-model.js', 'cabin-passengers.js', 'street-pedestrians.js', 'boarding-passengers.js', 'geographic-data.js', 'traffic-signals.js', 'route-selection.js', 'route-ride.js', 'route-panel.js', 'vader.js', 'cabin-sounds.js', 'generated-sounds.js', 'events.js', 'audio-manifest.js', 'announcements.js', 'main.js'];
   for (const file of required) localPath(dist, file, dist);
   if (!fs.existsSync(readme)) throw new Error('Missing README: ' + readme);
   const result = buildStandaloneHtml(fs.readFileSync(htmlPath, 'utf8'), dist);

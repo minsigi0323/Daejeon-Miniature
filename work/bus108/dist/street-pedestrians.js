@@ -25,6 +25,13 @@
       const tags = tagsOf(area), rings = ringsOf(area);
       if (rings[0] && (area.kind === 'water' || tags.natural === 'water' || tags.waterway === 'riverbank' || tags.water)) waters.push(rings);
     }
+    function polygonIndex(polygons){
+      const grid=new Map(),cell=80;
+      for(const rings of polygons){const outer=rings[0],xs=outer.map(p=>p.x),zs=outer.map(p=>p.z);for(let x=Math.floor(Math.min(...xs)/cell);x<=Math.floor(Math.max(...xs)/cell);x++)for(let z=Math.floor(Math.min(...zs)/cell);z<=Math.floor(Math.max(...zs)/cell);z++){const key=x+','+z;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(rings);}}
+      return point=>(grid.get(Math.floor(point.x/cell)+','+Math.floor(point.z/cell))||[]).some(rings=>inRings(point,rings));
+    }
+    const inBuilding=polygonIndex(buildings),inWater=polygonIndex(waters);
+    const surfaceHeight=point=>typeof options.getWalkSurfaceHeight==='function'?options.getWalkSurfaceHeight(point):.005;
     function project(point, a, b) {
       const dx = b.x - a.x, dz = b.z - a.z, t = clamp(((point.x - a.x) * dx + (point.z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
       const x = a.x + dx * t, z = a.z + dz * t;
@@ -48,12 +55,18 @@
         }
       }
     }
+    const routeGrid=new Map(),routeCell=100;
+    const routePoints=data.route.points.map(toXZ);
+    for(let i=1;i<routePoints.length;i++){const a=routePoints[i-1],b=routePoints[i];for(let x=Math.floor((Math.min(a.x,b.x)-80)/routeCell);x<=Math.floor((Math.max(a.x,b.x)+80)/routeCell);x++)for(let z=Math.floor((Math.min(a.z,b.z)-80)/routeCell);z<=Math.floor((Math.max(a.z,b.z)+80)/routeCell);z++){const key=x+','+z;if(!routeGrid.has(key))routeGrid.set(key,[]);routeGrid.get(key).push({a,b});}}
+    const nearRoute=point=>(routeGrid.get(Math.floor(point.x/routeCell)+','+Math.floor(point.z/routeCell))||[]).some(line=>project(point,line.a,line.b).distance<=80);
     function safe(point, path) {
-      if (buildings.some(rings => inRings(point, rings))) return false;
-      if (path.tags.bridge !== 'yes' && waters.some(rings => inRings(point, rings))) return false;
+      if(!nearRoute(point))return false;
+      if (inBuilding(point)) return false;
+      if(typeof options.isWalkablePoint==='function'&&!options.isWalkablePoint(point))return false;
+      if (path.tags.bridge !== 'yes' && inWater(point)) return false;
       // Explicit mapped sidewalks take priority over estimated carriageway
       // widths where the source layers overlap; no new sidewalks are invented.
-      if (path.tags.footway !== 'sidewalk') {
+      if (typeof options.isWalkablePoint!=='function') {
         for (const road of roadGrid.get(Math.floor(point.x / 24) + ',' + Math.floor(point.z / 24)) || []) if (road.layer === path.layer && project(point, road.a, road.b).distance < road.width / 2 - .15) return false;
       }
       return true;
@@ -64,7 +77,7 @@
       function sample(distance) {
         const d = clamp(distance, 0, length); let i = 1; while (i < distances.length - 1 && distances[i] < d) i++;
         const a = points[i - 1], b = points[i], t = (d - distances[i - 1]) / (distances[i] - distances[i - 1] || 1);
-        return { x: a.x + (b.x - a.x) * t, y: .005, z: a.z + (b.z - a.z) * t, yaw: Math.atan2(-(b.x - a.x), -(b.z - a.z)) };
+        const point={x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t};return { ...point,y:surfaceHeight(point), yaw: Math.atan2(-(b.x - a.x), -(b.z - a.z)) };
       }
       function closest(point) {
         let best = null;
@@ -91,11 +104,11 @@
     }
     if (!tracks.length) throw new Error('안전한 보행 경로를 찾을 수 없습니다.');
     const initialPose = sampleRoute(0), actors = [], walkers = [], waiting = [];
-    const actorDescriptor = actor => ({ id: actor.id, seed: actor.seed, variant: actor.variant, point: [actor.point.x, .005, actor.point.z], sourcePathId: actor.track.path.id, stopId: actor.stopId || null });
+    const actorDescriptor = actor => ({ id: actor.id, seed: actor.seed, variant: actor.variant, point: [actor.point.x, actor.point.y, actor.point.z], sourcePathId: actor.track.path.id, stopId: actor.stopId || null });
     function personActor(id, seed, track, distance, kind, stopId) {
       const variant = ['casual', 'student', 'older', 'commuter'][seed % 4], person = factory.length >= 2 ? factory(THREE, { seed, variant, phone: seed % 5 === 0, bag: seed % 3 === 0 }) : factory({ seed, variant, phone: seed % 5 === 0, bag: seed % 3 === 0 });
       const actor = { id, seed, variant, person, track, distance: clamp(distance, 0, track.length), kind, stopId, direction: seed % 2 ? 1 : -1, speed: .78 + (seed % 7) * .085, turnUntil: 0, yaw: track.sample(distance).yaw, claimed: false, point: track.sample(distance) };
-      person.group.position.set(actor.point.x, .005, actor.point.z); person.group.rotation.y = actor.yaw; group.add(person.group); actors.push(actor); return actor;
+      person.group.position.set(actor.point.x, actor.point.y, actor.point.z); person.group.rotation.y = actor.yaw; group.add(person.group); actors.push(actor); return actor;
     }
     function nearestTrack(point, preferLeft) {
       let best = null;
@@ -107,8 +120,9 @@
       }
       return best;
     }
-    for (let i = 0; i < 44; i++) {
-      const close = i < 14, pose = close ? initialPose : sampleRoute((i - 14) / 29 * (data.route.length || 2084));
+    const walkerCount=Math.min(160,Math.max(44,Math.ceil((data.route.length||2084)/160)));
+    for (let i = 0; i < walkerCount; i++) {
+      const close = i < 14, pose = close ? initialPose : sampleRoute((i - 14) / Math.max(1,walkerCount-15) * (data.route.length || 2084));
       const side = close ? -1 : i % 2 ? -1 : 1, forward = close ? -35 + i * 7 : (i % 5 - 2) * 9;
       const point = { x: pose.x + Math.cos(pose.yaw) * side * 15 - Math.sin(pose.yaw) * forward, z: pose.z - Math.sin(pose.yaw) * side * 15 - Math.cos(pose.yaw) * forward };
       const selected = nearestTrack(point, close);
@@ -134,7 +148,7 @@
       }
       if (!selected) return { id: String(stop.id || index), index, name: stop.name, frontDoor, middleDoor, boardingAllowed: false, reason: 'no verified walking path near this stop', waitingActorIds: [] };
       const pathEdgeDistance = Math.max(0, selected.distance - selected.track.path.width / 2);
-      const waitingPoint = [selected.x, .005, selected.z], waitingActorIds = [];
+      const waitingPoint = [selected.x, surfaceHeight(selected), selected.z], waitingActorIds = [];
       const offsets = selected.at < 2.2 ? [0, 1.9, 3.8] : selected.at > selected.track.length - 2.2 ? [0, -1.9, -3.8] : [-1.9, 0, 1.9];
       for (let i = 0; i < 3; i++) {
         const actor = personActor('stop-' + index + '-waiting-' + i, 20800 + index * 53 + i * 7, selected.track, selected.at + offsets[i], 'waiting', String(stop.id || index));
@@ -142,10 +156,10 @@
         waiting.push(actor); waitingActorIds.push(actor.id);
       }
       const boardingAllowed = pathEdgeDistance <= 3.0;
-      return { id: String(stop.id || index), index, name: stop.name, distance: stop.distance, coordinateSpace: 'absolute local-metre geographic root [x,y,z]', sourcePathId: selected.track.path.id, waitingPoint, frontDoor, middleDoor, sidewalkHeight: .005, centerToDoorDistance: selected.distance, accessDistance: pathEdgeDistance, boardingAllowed, reason: boardingAllowed ? 'mapped sidewalk edge is within three metres of the entrance' : 'mapped sidewalk is too far from the currently rendered bus lane; curb alignment is required', waitingActorIds };
+      return { id: String(stop.id || index), index, name: stop.name, distance: stop.distance, coordinateSpace: 'absolute local-metre geographic root [x,y,z]', sourcePathId: selected.track.path.id, waitingPoint, frontDoor, middleDoor, sidewalkHeight: waitingPoint[1], centerToDoorDistance: selected.distance, accessDistance: pathEdgeDistance, boardingAllowed, reason: boardingAllowed ? 'mapped sidewalk edge is within three metres of the entrance' : 'mapped sidewalk is too far from the currently rendered bus lane; curb alignment is required', waitingActorIds };
     });
     let elapsed = 0, disposed = false, observer = initialPose;
-    const metadata = { kind: 'simulated people on mapped pedestrian paths', walkerCount: walkers.length, waitingCount: waiting.length, pathCount: tracks.length, personCount: actors.length, cullRadiusMeters: 140, sidewalkPriority: 'explicit mapped sidewalks take priority over overlapping estimated road-width buffers', source: 'OpenStreetMap walking paths and official stop points', attribution: '© OpenStreetMap contributors', ground: 'flat mapped sidewalks; pedestrian timing and appearance are simulated' };
+    const metadata = { kind: 'simulated people on mapped pedestrian paths', walkerCount: walkers.length, waitingCount: waiting.length, pathCount: tracks.length, personCount: actors.length, cullRadiusMeters: 140, sidewalkPriority: 'all pedestrian tracks are clipped against the same rendered carriageway used by vehicles', source: 'OpenStreetMap walking paths and official stop points', attribution: '© OpenStreetMap contributors', ground: 'flat mapped sidewalks; pedestrian timing and appearance are simulated' };
     function update(dt, state) {
       if (disposed) return; state = state || {}; observer = state.pose || sampleRoute(Number(state.travel) || 0);
       const step = state.paused ? 0 : Math.max(0, Math.min(.1, Number(dt) || 0)); elapsed += step;
@@ -163,7 +177,7 @@
           const targetYaw = actor.point.yaw + (actor.direction < 0 ? Math.PI : 0), difference = Math.atan2(Math.sin(targetYaw - actor.yaw), Math.cos(targetYaw - actor.yaw));
           actor.yaw += difference * Math.min(1, step * 5);
         }
-        actor.person.group.position.set(actor.point.x, .005, actor.point.z); actor.person.group.rotation.y = actor.yaw;
+        actor.person.group.position.set(actor.point.x, actor.point.y, actor.point.z); actor.person.group.rotation.y = actor.yaw;
         const visible = Math.hypot(actor.point.x - observer.x, actor.point.z - observer.z) < 140; actor.person.group.visible = visible;
         if (visible) actor.person.update({ time: elapsed + actor.seed % 19, pose, speed, look: Math.sin(elapsed * .16 + actor.seed) * .12, phone: actor.kind === 'waiting' && actor.seed % 3 === 0 });
       }

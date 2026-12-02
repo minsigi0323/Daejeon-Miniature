@@ -35,3 +35,5 @@ button,select{font:inherit}button{cursor:pointer;color:inherit}button:focus-visi
 #walk-panel{position:fixed;left:24px;bottom:124px;z-index:15;display:flex;flex-direction:column;gap:6px;max-width:260px;background:#233b49ed;border:1px solid #dae8ed88;border-radius:4px;padding:13px 16px;color:#f0f5f6;box-shadow:0 3px 14px #152b3b44;pointer-events:none}
 #walk-panel[hidden]{display:none}#walk-panel strong{font-size:16px;font-weight:600}#walk-panel span{font-size:14px}#walk-panel small{font-size:14px;color:#c7dce6}
 @media(max-width:700px){#walk-panel{left:14px;bottom:118px;padding:10px 12px;max-width:235px}#walk-panel strong{font-size:15px}#walk-panel span,#walk-panel small{font-size:14px}}
+
+.route-direction{display:grid;gap:.65rem;margin:1rem 0;font-size:1rem}.route-direction select{font:inherit;color:#ecf0eb;background:#283d49;border:1px solid #758e91;border-radius:8px;padding:.75rem;max-width:100%}

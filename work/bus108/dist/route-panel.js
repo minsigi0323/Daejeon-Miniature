@@ -23,6 +23,7 @@
     context.font = '600 19px system-ui'; context.textBaseline = 'middle';
     data.route.stops.forEach((stop, index) => {
       const p = pixel(stop.point); context.beginPath(); context.arc(p[0], p[1], 7, 0, Math.PI * 2); context.fillStyle = '#f5d488'; context.fill(); context.strokeStyle = '#36594c'; context.lineWidth = 2; context.stroke();
+      const closestStop=data.route.stops.reduce((best,item,i)=>Math.abs(item.distance-distance)<Math.abs(data.route.stops[best].distance-distance)?i:best,0);if(data.route.stops.length>10&&index!==0&&index!==data.route.stops.length-1&&Math.abs(index-closestStop)>1&&index%8!==0)return;
       const right = p[0] < width * .6; context.textAlign = right ? 'left' : 'right';
       context.strokeStyle = '#f0efdd'; context.lineWidth = 5; context.strokeText(stop.name, p[0] + (right ? 13 : -13), p[1] + (index % 2 ? 13 : -11)); context.fillStyle = '#284e43'; context.fillText(stop.name, p[0] + (right ? 13 : -13), p[1] + (index % 2 ? 13 : -11));
     });

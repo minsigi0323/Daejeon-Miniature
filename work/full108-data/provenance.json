@@ -1,0 +1,589 @@
+{
+  "retrievedDate": "2026-12-03",
+  "shapeSource": {
+    "name": "대전광역시 시내버스 노선별 경로 좌표",
+    "url": "https://www.data.go.kr/data/15178240/fileData.do",
+    "sourceDate": "2026-11-02",
+    "license": "이용허락범위 제한 없음"
+  },
+  "stopSource": {
+    "name": "대전교통정보센터 108번 양방향 경유 정류장",
+    "url": "https://traffic.daejeon.go.kr/bus/busInfo",
+    "retrievedDate": "2026-12-03",
+    "routeCd": "30300043",
+    "officialSequenceGaps": [
+      2,
+      46
+    ]
+  },
+  "geography": {
+    "osmDataTimestamp": "2026-12-02T15:53:25.788869+00:00",
+    "corridorRadiusMeters": 260,
+    "downloadMethod": "OSM public map API route rectangles; no contributor personal metadata retained",
+    "featureCounts": {
+      "roads": 4068,
+      "buildings": 1016,
+      "areas": 479,
+      "points": 576,
+      "trafficSignals": 39
+    },
+    "warnings": [],
+    "geometryProcessing": "Source geometry projected to local metres and intersected with a 260m buffer of both official route directions. Roads simplified by at most 0.15m."
+  },
+  "directions": [
+    {
+      "id": "outbound",
+      "name": "낭월공영차고지 → 충대농대",
+      "lengthMeters": 22172.69536260978,
+      "pointCount": 223,
+      "stopCount": 45,
+      "sourceLinkSequences": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54
+      ],
+      "joinGaps": [
+        {
+          "beforeLink": 2,
+          "meters": 1.851
+        },
+        {
+          "beforeLink": 3,
+          "meters": 5.857
+        },
+        {
+          "beforeLink": 4,
+          "meters": 1.379
+        },
+        {
+          "beforeLink": 5,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 6,
+          "meters": 7.132
+        },
+        {
+          "beforeLink": 7,
+          "meters": 4.859
+        },
+        {
+          "beforeLink": 8,
+          "meters": 38.718
+        },
+        {
+          "beforeLink": 9,
+          "meters": 9.957
+        },
+        {
+          "beforeLink": 10,
+          "meters": 9.452
+        },
+        {
+          "beforeLink": 11,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 12,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 13,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 14,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 15,
+          "meters": 0.897
+        },
+        {
+          "beforeLink": 16,
+          "meters": 3.584
+        },
+        {
+          "beforeLink": 17,
+          "meters": 2.209
+        },
+        {
+          "beforeLink": 18,
+          "meters": 3.241
+        },
+        {
+          "beforeLink": 19,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 20,
+          "meters": 2.852
+        },
+        {
+          "beforeLink": 21,
+          "meters": 3.658
+        },
+        {
+          "beforeLink": 22,
+          "meters": 0.32
+        },
+        {
+          "beforeLink": 23,
+          "meters": 0.492
+        },
+        {
+          "beforeLink": 24,
+          "meters": 0.6
+        },
+        {
+          "beforeLink": 25,
+          "meters": 3.12
+        },
+        {
+          "beforeLink": 26,
+          "meters": 0.598
+        },
+        {
+          "beforeLink": 27,
+          "meters": 3.02
+        },
+        {
+          "beforeLink": 28,
+          "meters": 0.349
+        },
+        {
+          "beforeLink": 29,
+          "meters": 4.035
+        },
+        {
+          "beforeLink": 30,
+          "meters": 8.473
+        },
+        {
+          "beforeLink": 31,
+          "meters": 1.655
+        },
+        {
+          "beforeLink": 32,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 33,
+          "meters": 1.017
+        },
+        {
+          "beforeLink": 34,
+          "meters": 14.385
+        },
+        {
+          "beforeLink": 35,
+          "meters": 12.942
+        },
+        {
+          "beforeLink": 36,
+          "meters": 0.082
+        },
+        {
+          "beforeLink": 37,
+          "meters": 7.983
+        },
+        {
+          "beforeLink": 38,
+          "meters": 0.181
+        },
+        {
+          "beforeLink": 39,
+          "meters": 0.045
+        },
+        {
+          "beforeLink": 40,
+          "meters": 0.41
+        },
+        {
+          "beforeLink": 41,
+          "meters": 2.781
+        },
+        {
+          "beforeLink": 42,
+          "meters": 10.493
+        },
+        {
+          "beforeLink": 43,
+          "meters": 0.097
+        },
+        {
+          "beforeLink": 44,
+          "meters": 0.165
+        },
+        {
+          "beforeLink": 45,
+          "meters": 0.406
+        },
+        {
+          "beforeLink": 46,
+          "meters": 0.064
+        },
+        {
+          "beforeLink": 47,
+          "meters": 0.541
+        },
+        {
+          "beforeLink": 48,
+          "meters": 6.488
+        },
+        {
+          "beforeLink": 49,
+          "meters": 8.602
+        },
+        {
+          "beforeLink": 50,
+          "meters": 3.057
+        },
+        {
+          "beforeLink": 51,
+          "meters": 0.294
+        },
+        {
+          "beforeLink": 52,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 53,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 54,
+          "meters": 0.0
+        }
+      ]
+    },
+    {
+      "id": "inbound",
+      "name": "충대농대 → 낭월공영차고지",
+      "lengthMeters": 21504.643256661264,
+      "pointCount": 196,
+      "stopCount": 43,
+      "sourceLinkSequences": [
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105
+      ],
+      "joinGaps": [
+        {
+          "beforeLink": 56,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 57,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 58,
+          "meters": 2.666
+        },
+        {
+          "beforeLink": 59,
+          "meters": 0.294
+        },
+        {
+          "beforeLink": 60,
+          "meters": 3.057
+        },
+        {
+          "beforeLink": 61,
+          "meters": 8.602
+        },
+        {
+          "beforeLink": 62,
+          "meters": 6.488
+        },
+        {
+          "beforeLink": 63,
+          "meters": 0.541
+        },
+        {
+          "beforeLink": 64,
+          "meters": 0.064
+        },
+        {
+          "beforeLink": 65,
+          "meters": 0.406
+        },
+        {
+          "beforeLink": 66,
+          "meters": 0.165
+        },
+        {
+          "beforeLink": 67,
+          "meters": 0.097
+        },
+        {
+          "beforeLink": 68,
+          "meters": 10.493
+        },
+        {
+          "beforeLink": 69,
+          "meters": 2.781
+        },
+        {
+          "beforeLink": 70,
+          "meters": 0.41
+        },
+        {
+          "beforeLink": 71,
+          "meters": 0.045
+        },
+        {
+          "beforeLink": 72,
+          "meters": 0.181
+        },
+        {
+          "beforeLink": 73,
+          "meters": 7.983
+        },
+        {
+          "beforeLink": 74,
+          "meters": 0.082
+        },
+        {
+          "beforeLink": 75,
+          "meters": 12.942
+        },
+        {
+          "beforeLink": 76,
+          "meters": 14.385
+        },
+        {
+          "beforeLink": 77,
+          "meters": 1.017
+        },
+        {
+          "beforeLink": 78,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 79,
+          "meters": 1.655
+        },
+        {
+          "beforeLink": 80,
+          "meters": 8.473
+        },
+        {
+          "beforeLink": 81,
+          "meters": 4.035
+        },
+        {
+          "beforeLink": 82,
+          "meters": 0.349
+        },
+        {
+          "beforeLink": 83,
+          "meters": 1.204
+        },
+        {
+          "beforeLink": 84,
+          "meters": 1.108
+        },
+        {
+          "beforeLink": 85,
+          "meters": 1.414
+        },
+        {
+          "beforeLink": 86,
+          "meters": 0.6
+        },
+        {
+          "beforeLink": 87,
+          "meters": 0.492
+        },
+        {
+          "beforeLink": 88,
+          "meters": 0.338
+        },
+        {
+          "beforeLink": 89,
+          "meters": 3.658
+        },
+        {
+          "beforeLink": 90,
+          "meters": 2.852
+        },
+        {
+          "beforeLink": 91,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 92,
+          "meters": 3.241
+        },
+        {
+          "beforeLink": 93,
+          "meters": 2.209
+        },
+        {
+          "beforeLink": 94,
+          "meters": 3.645
+        },
+        {
+          "beforeLink": 95,
+          "meters": 0.9
+        },
+        {
+          "beforeLink": 96,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 97,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 98,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 99,
+          "meters": 0.0
+        },
+        {
+          "beforeLink": 100,
+          "meters": 6.779
+        },
+        {
+          "beforeLink": 101,
+          "meters": 22.992
+        },
+        {
+          "beforeLink": 102,
+          "meters": 6.493
+        },
+        {
+          "beforeLink": 103,
+          "meters": 5.07
+        },
+        {
+          "beforeLink": 104,
+          "meters": 10.118
+        },
+        {
+          "beforeLink": 105,
+          "meters": 0.223
+        }
+      ]
+    }
+  ],
+  "retainedFiles": {
+    "getBusRouteUpRun.json": {
+      "bytes": 15352,
+      "sha256": "7310b8932192a273ddfe9082c8bbea5f6fc97ba6c948aed7972f04ab34d8c52f"
+    },
+    "getBusRouteDownRun.json": {
+      "bytes": 14737,
+      "sha256": "c894c2bd7095bb007079fde8a46207c17446619c37502044c283cfefb379dca8"
+    },
+    "osm-fullcorridor.json": {
+      "bytes": 8601112,
+      "sha256": "050d827f3229a1a9b452e86a360fd2632e9387bacf5cb37da4a5d23e6c16d449",
+      "compressedSnapshot": "osm-fullcorridor.json.gz"
+    }
+  }
+}

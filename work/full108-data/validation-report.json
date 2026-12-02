@@ -1,0 +1,34 @@
+{
+  "directions": [
+    {
+      "id": "outbound",
+      "meters": 22172.69536260978,
+      "stops": 45,
+      "sourceVertexMaxErrorMeters": 0.0006361593389945585,
+      "roadSampleCount": 888,
+      "roadMedianErrorMeters": 2.942274996577705,
+      "maxRoadErrorMeters": 19.471442738493604,
+      "maxRoadErrorAtMeters": 13450,
+      "roadCoverageWithin35m": 1.0
+    },
+    {
+      "id": "inbound",
+      "meters": 21504.64325666126,
+      "stops": 43,
+      "sourceVertexMaxErrorMeters": 0.0006300205932924181,
+      "roadSampleCount": 862,
+      "roadMedianErrorMeters": 4.40220704606935,
+      "maxRoadErrorMeters": 16.029441123424217,
+      "maxRoadErrorAtMeters": 14775,
+      "roadCoverageWithin35m": 1.0
+    }
+  ],
+  "sourceCoverage": {
+    "roads": 4068,
+    "buildings": 1016,
+    "areas": 479,
+    "points": 576,
+    "trafficSignals": 39
+  },
+  "passed": true
+}

@@ -1,4 +1,4 @@
-/* Ambient playback along a measured, one-way route extract. No live vehicle data. */
+/* Ambient playback along a measured, selected full route direction. No live vehicle data. */
 (function (global) {
   'use strict';
   function create(data) {
@@ -45,11 +45,14 @@
           if (dwell === 0) { next = current + 1; phase = 'moving'; }
           continue;
         }
-        const target = stops[next] ? stops[next].distance : length;
+        const stationTarget = stops[next] ? stops[next].distance : length;
+        const barrier = options && Number.isFinite(options.stopDistance) ? Math.max(distance, options.stopDistance) : Infinity;
+        const heldByTraffic = barrier < stationTarget - .001;
+        const target = Math.min(stationTarget, barrier);
         const gap = Math.max(0, target - distance);
         let desired = Math.min(8.3, Math.sqrt(2 * 1.05 * gap));
         const environmentLimit = Number(options && options.speedLimit);
-        if (Number.isFinite(environmentLimit) && environmentLimit > 0) desired = Math.min(desired, environmentLimit);
+        if (Number.isFinite(environmentLimit) && environmentLimit >= 0) desired = Math.min(desired, environmentLimit);
         for (const turn of turns) {
           const until = turn.distance - distance;
           if (until > -12 && until < 70) desired = Math.min(desired, until < 12 ? turn.limit : Math.sqrt(turn.limit * turn.limit + 2 * 0.85 * (until - 12)));
@@ -58,6 +61,7 @@
         const advance = Math.max(0, speed) * step;
         if (gap < 0.12 || advance >= gap) {
           distance = target; speed = 0;
+          if (heldByTraffic) continue;
           if (stops[next]) {
             current = next; phase = 'stopped'; dwell = 7; justArrived = true;
             if (requested) { shouldAlight = true; requested = false; break; }
