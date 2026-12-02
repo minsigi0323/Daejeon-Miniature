@@ -1,0 +1,9 @@
+.DS_Store
+.env
+.env.*
+node_modules/
+__pycache__/
+*.pyc
+work/audio-runtime/
+work/bus108-audio-raw/
+work/bus108-audio-qc/

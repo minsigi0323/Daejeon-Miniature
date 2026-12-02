@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#283c3d"><meta name="description" content="108번 버스에 잠깐 앉아, 조금 이상하고 평화로운 대전을 지나갑니다.">
+<title>108 · 느린 대전</title>
+<link rel="stylesheet" href="style.css?v=eleven-audio-1"><link rel="stylesheet" href="events.css?v=eleven-audio-1">
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="실제 108번 구간을 따라가는 PS1 스타일 대전 풍경"></canvas>
+<div id="film-grain" aria-hidden="true"></div>
+<header id="journey-header">
+ <div class="brand"><span class="route-number">108</span><div><h1>느린 대전</h1><p>월평역에서 충남대산학연까지</p></div></div>
+ <div class="journey-meta"><span class="live-mark" aria-hidden="true"></span><div><span id="next-stop">월평역을 지나는 중</span><small id="journey-time">잠깐 앉아 있어도 괜찮아요</small></div></div>
+</header>
+<button id="route-button" type="button">지금 지나는 길</button>
+<div id="route-transition" aria-hidden="true"><span>이 길을 한 번 더 천천히</span></div>
+<div id="map-attribution">© OpenStreetMap contributors · 대전시 버스 경로</div>
+<div id="view-label" aria-live="polite">왼쪽 창가 · 1인칭</div>
+<div id="interaction" hidden><span class="interaction-dot"></span><span id="interaction-label"></span></div>
+<div id="quiet-caption" aria-live="polite"></div>
+<section id="broadcast-caption" aria-label="버스 방송 자막" hidden><span id="broadcast-kind">정류장 안내</span><p id="broadcast-text"></p></section>
+<div id="hint">드래그로 둘러보기 · 좌석을 바꿔 다른 풍경을 만나세요</div>
+<nav id="ride-controls" aria-label="버스 탑승 조작">
+ <button id="look-window" title="창밖 바라보기"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></svg><span>창밖</span></button>
+ <button id="look-front" title="통로 바라보기"><svg viewBox="0 0 24 24"><path d="m8 21 2-18h4l2 18M4 21h16M4 9h4M16 9h4"/></svg><span>통로</span></button>
+ <button id="seat-button" title="앉을 자리 고르기"><svg viewBox="0 0 24 24"><path d="M6 3h10v11H6zM5 14h14v5H5zM7 19v3M17 19v3M19 14V9"/></svg><span>자리 바꾸기</span></button>
+ <div class="control-divider"></div>
+ <button id="stop-button" title="정류장에서 잠깐 내리기"><svg viewBox="0 0 24 24"><path d="M4 21V3h12v18M10 3v18M2 21h17M13 12h.01M17 9l4 3-4 3"/></svg><span>잠깐 내리기</span></button>
+ <button id="sound-button" title="버스와 작은 사건의 소리 켜기" aria-pressed="false"><svg id="sound-icon" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5V4ZM16 9l5 6M21 9l-5 6"/></svg><span>소리 꺼짐</span></button>
+ <button id="more-button" title="분위기와 작은 사건 고르기"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>작은 일들</span></button>
+</nav>
+<section id="welcome" class="overlay" aria-labelledby="welcome-title">
+ <div class="welcome-card"><div class="ticket-top"><span>DAEJEON · SLOW RIDE</span><span>NO. 108</span></div>
+ <div class="welcome-number">108<span>번</span></div><h2 id="welcome-title">익숙한 길을,<br>조금 천천히.</h2>
+ <p>월평역 · 유림공원 · 다솔아파트 · 충남대산학연<br>실제 길과 건물 배치로 만든 작은 대전입니다.<br>창밖에는 걷는 사람들, 차 안에는 함께 탄 승객들.<br>가끔은 고양이도 함께 탑니다.</p>
+ <button id="board-button" class="primary" disabled aria-busy="true">도심을 불러오는 중…</button>
+ <button id="board-quiet" class="quiet-board" disabled>조용히 타기</button>
+ <div class="ticket-bottom"><span>실제 구간 약 2km · 혼자 타는 시제품</span><span>서두르지 않아도 됩니다</span></div></div>
+</section>
+<div id="drawer-overlay" class="overlay" hidden>
+ <section id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1"><button id="drawer-close" class="icon-close" aria-label="창 닫기">×</button><p id="drawer-kicker" class="kicker">108번의 작은 선택</p><h2 id="drawer-title"></h2><div id="drawer-body"></div></section>
+</div>
+<div id="fatal-error" class="overlay" hidden><section class="welcome-card"><h2>버스 화면을 열지 못했어요.</h2><p>WebGL을 지원하는 브라우저에서 다시 열어 주세요.</p><button id="reload-button" class="primary">다시 열기</button><p id="fatal-detail" class="muted"></p></section></div>
+<script src="vendor/three-r128.min.js?v=eleven-audio-1"></script><script src="bus.js?v=eleven-audio-1"></script><script src="world.js?v=eleven-audio-1"></script><script src="geographic-data.js?v=eleven-audio-1"></script><script src="world-geographic.js?v=eleven-audio-1"></script><script src="urban-traffic.js?v=eleven-audio-1"></script><script src="roadworks.js?v=eleven-audio-1"></script><script src="urban-frontage.js?v=eleven-audio-1"></script><script src="route-ride.js?v=eleven-audio-1"></script><script src="route-panel.js?v=eleven-audio-1"></script><script src="vader.js?v=eleven-audio-1"></script><script src="cabin-sounds.js?v=eleven-audio-1"></script><script src="events.js?v=eleven-audio-1"></script><script src="audio-manifest.js?v=eleven-audio-1"></script><script src="announcements.js?v=eleven-audio-1"></script><script src="people-model.js?v=eleven-audio-1"></script><script src="cabin-passengers.js?v=eleven-audio-1"></script><script src="street-pedestrians.js?v=eleven-audio-1"></script><script src="boarding-passengers.js?v=eleven-audio-1"></script><script src="generated-sounds.js?v=eleven-audio-1"></script><script src="main.js?v=eleven-audio-1"></script>
+</body></html>

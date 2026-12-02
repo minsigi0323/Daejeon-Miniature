@@ -1,0 +1,258 @@
+/* Original ElevenLabs-generated recreations; not official Daejeon bus recordings. */
+window.Bus108AudioManifest = {
+  "version": 3,
+  "language": "ko-KR",
+  "sourceType": "elevenlabs-generated-recreation",
+  "sourceLabel": "ElevenLabs로 새로 제작한 재현 음성·효과음 / 실제 대전 버스 녹음 아님",
+  "audioAvailable": true,
+  "fallback": "browser-tts-fallback",
+  "routeNote": "대전시 공개 좌표로 재생하는 108번 2.08km 일부 구간입니다. 실시간 운행 방송이 아닙니다.",
+  "narration": {
+    "language": "ko-KR",
+    "rate": 0.94,
+    "pitch": 1,
+    "voice": "ElevenLabs · Anna Kim",
+    "model": "eleven_v4"
+  },
+  "stops": [
+    {
+      "id": "geo-stop-0",
+      "name": "월평역",
+      "nextName": "유림공원",
+      "kind": "simulated-announcement",
+      "label": "정류장 안내방송 재현",
+      "text": "이번 정류장은, 월평역, 월평역입니다. 다음 정류장은, 유림공원입니다. 내리실 문은 오른쪽입니다.",
+      "src": "audio/generated/pa-geo-stop-0.mp3",
+      "fallback": "browser-tts-fallback",
+      "duration": 9.24,
+      "generationId": "pmSKyWXyKNxHUasHxrEi",
+      "sha256": "27b6d7cde168c10a40aa5d0c99884adec7167c9672a66023d3dc148267967efd",
+      "voiceName": "ElevenLabs · Anna Kim",
+      "provider": "ElevenLabs",
+      "model": "eleven_v4",
+      "status": "generated-and-integrated"
+    },
+    {
+      "id": "geo-stop-1",
+      "name": "유림공원",
+      "nextName": "다솔아파트",
+      "kind": "simulated-announcement",
+      "label": "정류장 안내방송 재현",
+      "text": "이번 정류장은, 유림공원, 유림공원입니다. 다음 정류장은, 다솔아파트입니다. 내리실 문은 오른쪽입니다.",
+      "src": "audio/generated/pa-geo-stop-1.mp3",
+      "fallback": "browser-tts-fallback",
+      "duration": 9.53,
+      "generationId": "L13ubN6SzcK6iHeZRacC",
+      "sha256": "a3cd6a0bb9ad33eeb41034c29380bd356c717aacf8dc5a7ac5d207e11522b15e",
+      "voiceName": "ElevenLabs · Anna Kim",
+      "provider": "ElevenLabs",
+      "model": "eleven_v4",
+      "status": "generated-and-integrated"
+    },
+    {
+      "id": "geo-stop-2",
+      "name": "다솔아파트",
+      "nextName": "충남대산학연",
+      "kind": "simulated-announcement",
+      "label": "정류장 안내방송 재현",
+      "text": "이번 정류장은, 다솔아파트, 다솔아파트입니다. 다음 정류장은, 충남대산학연입니다. 내리실 문은 오른쪽입니다.",
+      "src": "audio/generated/pa-geo-stop-2.mp3",
+      "fallback": "browser-tts-fallback",
+      "duration": 10,
+      "generationId": "HSPWXlGG0hSk9Kgdzwr7",
+      "sha256": "fa87196741c3bd6cd72abbbb44edb24e4e029d6869e766a3ed8ce0fbf03002ad",
+      "voiceName": "ElevenLabs · Anna Kim",
+      "provider": "ElevenLabs",
+      "model": "eleven_v4",
+      "status": "generated-and-integrated"
+    },
+    {
+      "id": "geo-stop-3",
+      "name": "충남대산학연",
+      "nextName": null,
+      "kind": "simulated-announcement",
+      "label": "정류장 안내방송 재현",
+      "text": "이번 정류장은, 충남대산학연, 충남대산학연입니다. 이번 풍경 구간은 여기까지입니다. 내리실 문은 오른쪽입니다.",
+      "src": "audio/generated/pa-geo-stop-3.mp3",
+      "fallback": "browser-tts-fallback",
+      "duration": 10.23,
+      "generationId": "U2oIbG8gsr3PQ9gOvLJP",
+      "sha256": "7a55eec1d9fffb1591888aea411408224669b22fa0a53a6467687b77c62c4de5",
+      "voiceName": "ElevenLabs · Anna Kim",
+      "provider": "ElevenLabs",
+      "model": "eleven_v4",
+      "status": "generated-and-integrated"
+    }
+  ],
+  "advertisements": [
+    {
+      "id": "ad-twoway",
+      "kind": "simulated-ad",
+      "label": "투웨이버거 전민점 · 체험용 실내 광고",
+      "text": "잠시 쉬어 가는 한 끼. 투웨이버거 전민점에서 만나요. 바쁜 하루에도 맛있는 식사와 함께 잠깐 쉬어 가세요.",
+      "src": "audio/generated/ad-twoway.mp3",
+      "fallback": "browser-tts-fallback",
+      "isFictional": false,
+      "duration": 8.52,
+      "generationId": "0Hybuz14xbOhTZTtiCsH",
+      "sha256": "4e0fa56d95b130e9e701830a0b21c4b8e924463951a65a82a25acd143d77c901",
+      "voiceName": "ElevenLabs · Anna Kim",
+      "provider": "ElevenLabs",
+      "model": "eleven_v4",
+      "status": "generated-and-integrated"
+    },
+    {
+      "id": "ad-bookshop",
+      "kind": "simulated-ad",
+      "label": "오늘의 서점 · 가상 상점의 체험용 광고",
+      "text": "책 한 장 넘기는 여유. 오늘의 서점입니다. 오늘 하루, 나를 위한 이야기를 만나 보세요. 한 페이지쯤 천천히 읽어도 괜찮아요.",
+      "src": "audio/generated/ad-bookshop.mp3",
+      "fallback": "browser-tts-fallback",
+      "isFictional": true,
+      "duration": 10.59,
+      "generationId": "GRGLcv0t1FSwL5l1xvxn",
+      "sha256": "096f470d607afa6e58f11f4645b672204800df0458c2d55bed6b61e0ab142951",
+      "voiceName": "ElevenLabs · Anna Kim",
+      "provider": "ElevenLabs",
+      "model": "eleven_v4",
+      "status": "generated-and-integrated"
+    }
+  ],
+  "notices": [
+    {
+      "id": "notice-safe-ride",
+      "kind": "simulated-notice",
+      "label": "차내 안전 안내 재현",
+      "text": "버스가 완전히 정차한 뒤 자리에서 일어나 주세요. 서 계신 분은 손잡이를 잡아 주세요. 오늘도 편안한 시간 보내시기 바랍니다.",
+      "src": "audio/generated/notice-safe-ride.mp3",
+      "fallback": "browser-tts-fallback",
+      "duration": 9.71,
+      "generationId": "OFWeJki7xgh1pjd3ZULf",
+      "sha256": "514ebfccc87b956f8d0f28a4248f87d93e1453ef3cd6d75e235818977133090c",
+      "voiceName": "ElevenLabs · Anna Kim",
+      "provider": "ElevenLabs",
+      "model": "eleven_v4",
+      "status": "generated-and-integrated"
+    }
+  ],
+  "effects": {
+    "announcement": {
+      "src": "audio/generated/sfx-announcement.mp3",
+      "gain": 0.65,
+      "generationId": "EScBYn9SQRgCG9ln9Xrw",
+      "sha256": "a10d9e95769edec859bd7ac7edc81b84be8879f29929947b0fd133b59840cfe7",
+      "sourceLabel": "게임용으로 새로 제작한 재현 음성·효과음 / 실제 대전 버스 녹음 아님",
+      "provider": "ElevenLabs",
+      "model": "eleven_text_to_sound_v3",
+      "status": "generated-and-integrated"
+    },
+    "bell": {
+      "src": "audio/generated/sfx-bell.mp3",
+      "gain": 0.8,
+      "generationId": "eNMVEFZXdHycXxvvhVdl",
+      "sha256": "647e616e96d435deab0000ac798fe0cd598280871cc5c5feaf929bc31bba4e05",
+      "sourceLabel": "게임용으로 새로 제작한 재현 음성·효과음 / 실제 대전 버스 녹음 아님",
+      "provider": "ElevenLabs",
+      "model": "eleven_text_to_sound_v3",
+      "status": "generated-and-integrated"
+    },
+    "breath": {
+      "src": "audio/generated/sfx-breath.mp3",
+      "gain": 0.35,
+      "generationId": "cPLnWImgd4TjJNraH8hq",
+      "sha256": "d134792ebb165d74201f911ca2b2b5c14b478f8d1ef62a25f77e3972695f9312",
+      "sourceLabel": "게임용으로 새로 제작한 재현 음성·효과음 / 실제 대전 버스 녹음 아님",
+      "provider": "ElevenLabs",
+      "model": "eleven_text_to_sound_v3",
+      "status": "generated-and-integrated"
+    },
+    "card": {
+      "src": "audio/generated/sfx-card.mp3",
+      "gain": 1,
+      "generationId": "Ri484riCGu4XAwPcRkGg",
+      "sha256": "3532a2456ee334e7eac7b73690cc9b1616d484fc7a8b15d73251c500a6951f0b",
+      "sourceLabel": "게임용으로 새로 제작한 재현 음성·효과음 / 실제 대전 버스 녹음 아님",
+      "provider": "ElevenLabs",
+      "model": "eleven_text_to_sound_v3",
+      "status": "generated-and-integrated"
+    },
+    "cloud": {
+      "src": "audio/generated/sfx-cloud.mp3",
+      "gain": 0.6,
+      "generationId": "g1TA1KTnf4YPJFJrjJaW",
+      "sha256": "44439b14f193ca280202b358d133c2b1d5d086efeac7552765a127ec6ea7b1d3",
+      "sourceLabel": "게임용으로 새로 제작한 재현 음성·효과음 / 실제 대전 버스 녹음 아님",
+      "provider": "ElevenLabs",
+      "model": "eleven_text_to_sound_v3",
+      "status": "generated-and-integrated"
+    },
+    "doorClose": {
+      "src": "audio/generated/sfx-doorClose.mp3",
+      "gain": 1,
+      "generationId": "gOKb9ubWVpoABGh2z1HQ",
+      "sha256": "e637aff4ccf0ca28ae3afd79204debcdbbec52d78a3cf3d14ec46e325530cd6a",
+      "sourceLabel": "게임용으로 새로 제작한 재현 음성·효과음 / 실제 대전 버스 녹음 아님",
+      "provider": "ElevenLabs",
+      "model": "eleven_text_to_sound_v3",
+      "status": "generated-and-integrated"
+    },
+    "doorOpen": {
+      "src": "audio/generated/sfx-doorOpen.mp3",
+      "gain": 1,
+      "generationId": "pOMz1Or3IQVxYoyaLfLl",
+      "sha256": "d84d402459dfe6003fda7337bad77b6a7a52f8808ff5f2aa6a930316067724fa",
+      "sourceLabel": "게임용으로 새로 제작한 재현 음성·효과음 / 실제 대전 버스 녹음 아님",
+      "provider": "ElevenLabs",
+      "model": "eleven_text_to_sound_v3",
+      "status": "generated-and-integrated"
+    },
+    "engineIdle": {
+      "src": "audio/generated/sfx-engineIdle.mp3",
+      "gain": 1,
+      "generationId": "ot1saB8JqFqX9ikSeTrJ",
+      "sha256": "2dfe9a5fdfbd1ade3dde97e2be6d951e154555a3c9bf6a791e21e0eebe2c3ac8",
+      "sourceLabel": "게임용으로 새로 제작한 재현 음성·효과음 / 실제 대전 버스 녹음 아님",
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 9.88,
+      "provider": "ElevenLabs",
+      "model": "eleven_text_to_sound_v3",
+      "status": "generated-and-integrated"
+    },
+    "engineRunning": {
+      "src": "audio/generated/sfx-engineRunning.mp3",
+      "gain": 1,
+      "generationId": "O4otdjFSmjbuYzyBMIjH",
+      "sha256": "1cbe530c830a93adb728a7fa403a7b1bb62853f1010de21ee03fce8e57dadc0d",
+      "sourceLabel": "게임용으로 새로 제작한 재현 음성·효과음 / 실제 대전 버스 녹음 아님",
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 9.88,
+      "provider": "ElevenLabs",
+      "model": "eleven_text_to_sound_v3",
+      "status": "generated-and-integrated"
+    },
+    "meow": {
+      "src": "audio/generated/sfx-meow.mp3",
+      "gain": 0.7,
+      "generationId": "RsjVIWLogs7kB7ALCHlj",
+      "sha256": "1e02bba414b039d370ebd291723d55be8279cdf642f339ba54b09c39ff99c7d7",
+      "sourceLabel": "게임용으로 새로 제작한 재현 음성·효과음 / 실제 대전 버스 녹음 아님",
+      "provider": "ElevenLabs",
+      "model": "eleven_text_to_sound_v3",
+      "status": "generated-and-integrated"
+    },
+    "tap": {
+      "src": "audio/generated/sfx-tap.mp3",
+      "gain": 0.85,
+      "generationId": "hqAgg4PGnnnBaQ1qY0Cb",
+      "sha256": "a2e3fbd10061ee00d69a1acc499ce2441d9e53f0ce3d4c80793d75c7af87c957",
+      "sourceLabel": "게임용으로 새로 제작한 재현 음성·효과음 / 실제 대전 버스 녹음 아님",
+      "provider": "ElevenLabs",
+      "model": "eleven_text_to_sound_v3",
+      "status": "generated-and-integrated"
+    }
+  },
+  "provider": "ElevenLabs Creative MCP",
+  "provenance": "audio/generated/provenance.json"
+};

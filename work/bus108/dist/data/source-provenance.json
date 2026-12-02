@@ -1,0 +1,640 @@
+{
+  "route": {
+    "sources": [
+      {
+        "id": "official-route-links",
+        "page": "https://www.data.go.kr/data/15178240/fileData.do",
+        "datasetId": "15178240",
+        "file": "daejeon-all-routes-20261102.csv",
+        "dataDate": "2026-11-02",
+        "title": "대전광역시_시내버스 노선별 경로 좌표_20261102",
+        "provider": "대전광역시",
+        "license": "이용허락범위 제한 없음",
+        "encoding": "CP949",
+        "acquiredDateKST": "2026-12-02",
+        "sha256": "7234fcbe5c2e1509244d4d64adec1284587ab49ff64baba4a95a430f0840cb78",
+        "bytes": 2889911
+      },
+      {
+        "id": "official-stop-locations",
+        "page": "https://www.data.go.kr/data/15081730/fileData.do",
+        "datasetId": "15081730",
+        "file": "daejeon-all-stops-20250424.csv",
+        "dataDate": "2025-04-24",
+        "title": "대전광역시_시내버스 기반정보_20250424",
+        "provider": "대전광역시",
+        "license": "이용허락범위 제한 없음",
+        "encoding": "CP949",
+        "acquiredDateKST": "2026-12-02",
+        "sha256": "b6ca57d26ac219302968dc4ca2dcf286026fe3973cfa0915a31471ad24470907",
+        "bytes": 225599
+      }
+    ],
+    "allRouteLinkRows": 10871,
+    "route108LinkRows": 105,
+    "allStopRows": 2296,
+    "officialRouteId": "187000038",
+    "tagoRouteIdNotInterchangeable": "DJB30300043",
+    "selectedLengthMeters": 2084.0787414480615,
+    "selectedPointCount": 11,
+    "stopCount": 4,
+    "routeCoordinateSha256": "63b78a31cbaa0ddf02a1f5054b6be818fabb1a73c814e7412dca71d4e30ec4e8",
+    "selectedJoinGaps": [
+      {
+        "afterLink": 49,
+        "beforeLink": 50,
+        "meters": 3.0574319202965725
+      },
+      {
+        "afterLink": 50,
+        "beforeLink": 51,
+        "meters": 0.29435589051347355
+      },
+      {
+        "afterLink": 51,
+        "beforeLink": 52,
+        "meters": 0.0
+      }
+    ],
+    "fullRouteJoinGaps": [
+      {
+        "afterLink": 1,
+        "beforeLink": 2,
+        "meters": 1.8514268458568186
+      },
+      {
+        "afterLink": 2,
+        "beforeLink": 3,
+        "meters": 5.857047814301882
+      },
+      {
+        "afterLink": 3,
+        "beforeLink": 4,
+        "meters": 1.378850498625889
+      },
+      {
+        "afterLink": 4,
+        "beforeLink": 5,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 5,
+        "beforeLink": 6,
+        "meters": 7.132426114662536
+      },
+      {
+        "afterLink": 6,
+        "beforeLink": 7,
+        "meters": 4.859231371453673
+      },
+      {
+        "afterLink": 7,
+        "beforeLink": 8,
+        "meters": 38.717806305570726
+      },
+      {
+        "afterLink": 8,
+        "beforeLink": 9,
+        "meters": 9.956591303480534
+      },
+      {
+        "afterLink": 9,
+        "beforeLink": 10,
+        "meters": 9.451972177324667
+      },
+      {
+        "afterLink": 10,
+        "beforeLink": 11,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 11,
+        "beforeLink": 12,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 12,
+        "beforeLink": 13,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 13,
+        "beforeLink": 14,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 14,
+        "beforeLink": 15,
+        "meters": 0.8965419652717521
+      },
+      {
+        "afterLink": 15,
+        "beforeLink": 16,
+        "meters": 3.5837663023447037
+      },
+      {
+        "afterLink": 16,
+        "beforeLink": 17,
+        "meters": 2.2088527066481083
+      },
+      {
+        "afterLink": 17,
+        "beforeLink": 18,
+        "meters": 3.241208260841702
+      },
+      {
+        "afterLink": 18,
+        "beforeLink": 19,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 19,
+        "beforeLink": 20,
+        "meters": 2.85181707161351
+      },
+      {
+        "afterLink": 20,
+        "beforeLink": 21,
+        "meters": 3.658059609081422
+      },
+      {
+        "afterLink": 21,
+        "beforeLink": 22,
+        "meters": 0.32004136197188005
+      },
+      {
+        "afterLink": 22,
+        "beforeLink": 23,
+        "meters": 0.49186247929408616
+      },
+      {
+        "afterLink": 23,
+        "beforeLink": 24,
+        "meters": 0.6000434511685274
+      },
+      {
+        "afterLink": 24,
+        "beforeLink": 25,
+        "meters": 3.12025559276822
+      },
+      {
+        "afterLink": 25,
+        "beforeLink": 26,
+        "meters": 0.5976509045574611
+      },
+      {
+        "afterLink": 26,
+        "beforeLink": 27,
+        "meters": 3.0203686120402695
+      },
+      {
+        "afterLink": 27,
+        "beforeLink": 28,
+        "meters": 0.34878922823402897
+      },
+      {
+        "afterLink": 28,
+        "beforeLink": 29,
+        "meters": 4.035418655214773
+      },
+      {
+        "afterLink": 29,
+        "beforeLink": 30,
+        "meters": 8.473421642083864
+      },
+      {
+        "afterLink": 30,
+        "beforeLink": 31,
+        "meters": 1.655117757761669
+      },
+      {
+        "afterLink": 31,
+        "beforeLink": 32,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 32,
+        "beforeLink": 33,
+        "meters": 1.016521986714501
+      },
+      {
+        "afterLink": 33,
+        "beforeLink": 34,
+        "meters": 14.385262810382688
+      },
+      {
+        "afterLink": 34,
+        "beforeLink": 35,
+        "meters": 12.941538351879228
+      },
+      {
+        "afterLink": 35,
+        "beforeLink": 36,
+        "meters": 0.08167577179810204
+      },
+      {
+        "afterLink": 36,
+        "beforeLink": 37,
+        "meters": 7.983065392829437
+      },
+      {
+        "afterLink": 37,
+        "beforeLink": 38,
+        "meters": 0.18091699465455333
+      },
+      {
+        "afterLink": 38,
+        "beforeLink": 39,
+        "meters": 0.044716464064530004
+      },
+      {
+        "afterLink": 39,
+        "beforeLink": 40,
+        "meters": 0.4101933873418419
+      },
+      {
+        "afterLink": 40,
+        "beforeLink": 41,
+        "meters": 2.780776636857895
+      },
+      {
+        "afterLink": 41,
+        "beforeLink": 42,
+        "meters": 10.493246464111612
+      },
+      {
+        "afterLink": 42,
+        "beforeLink": 43,
+        "meters": 0.09698929375986164
+      },
+      {
+        "afterLink": 43,
+        "beforeLink": 44,
+        "meters": 0.16475743647197721
+      },
+      {
+        "afterLink": 44,
+        "beforeLink": 45,
+        "meters": 0.40625916413862406
+      },
+      {
+        "afterLink": 45,
+        "beforeLink": 46,
+        "meters": 0.06362050916603479
+      },
+      {
+        "afterLink": 46,
+        "beforeLink": 47,
+        "meters": 0.5414395843606757
+      },
+      {
+        "afterLink": 47,
+        "beforeLink": 48,
+        "meters": 6.487749033807658
+      },
+      {
+        "afterLink": 48,
+        "beforeLink": 49,
+        "meters": 8.601969110503033
+      },
+      {
+        "afterLink": 49,
+        "beforeLink": 50,
+        "meters": 3.0574319202965725
+      },
+      {
+        "afterLink": 50,
+        "beforeLink": 51,
+        "meters": 0.29435589051347355
+      },
+      {
+        "afterLink": 51,
+        "beforeLink": 52,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 52,
+        "beforeLink": 53,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 53,
+        "beforeLink": 54,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 54,
+        "beforeLink": 55,
+        "meters": 5.274603221364054
+      },
+      {
+        "afterLink": 55,
+        "beforeLink": 56,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 56,
+        "beforeLink": 57,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 57,
+        "beforeLink": 58,
+        "meters": 2.665641540100014
+      },
+      {
+        "afterLink": 58,
+        "beforeLink": 59,
+        "meters": 0.2943558891637345
+      },
+      {
+        "afterLink": 59,
+        "beforeLink": 60,
+        "meters": 3.0574319122624143
+      },
+      {
+        "afterLink": 60,
+        "beforeLink": 61,
+        "meters": 8.601969110417663
+      },
+      {
+        "afterLink": 61,
+        "beforeLink": 62,
+        "meters": 6.4877490440177805
+      },
+      {
+        "afterLink": 62,
+        "beforeLink": 63,
+        "meters": 0.5414395852199365
+      },
+      {
+        "afterLink": 63,
+        "beforeLink": 64,
+        "meters": 0.06362050894799477
+      },
+      {
+        "afterLink": 64,
+        "beforeLink": 65,
+        "meters": 0.4062591641386879
+      },
+      {
+        "afterLink": 65,
+        "beforeLink": 66,
+        "meters": 0.16475743647192043
+      },
+      {
+        "afterLink": 66,
+        "beforeLink": 67,
+        "meters": 0.09698929453995916
+      },
+      {
+        "afterLink": 67,
+        "beforeLink": 68,
+        "meters": 10.493246464111612
+      },
+      {
+        "afterLink": 68,
+        "beforeLink": 69,
+        "meters": 2.7807766368567712
+      },
+      {
+        "afterLink": 69,
+        "beforeLink": 70,
+        "meters": 0.41019329891542694
+      },
+      {
+        "afterLink": 70,
+        "beforeLink": 71,
+        "meters": 0.04471646353123933
+      },
+      {
+        "afterLink": 71,
+        "beforeLink": 72,
+        "meters": 0.18091708348325222
+      },
+      {
+        "afterLink": 72,
+        "beforeLink": 73,
+        "meters": 7.983065329865745
+      },
+      {
+        "afterLink": 73,
+        "beforeLink": 74,
+        "meters": 0.08167577179777055
+      },
+      {
+        "afterLink": 74,
+        "beforeLink": 75,
+        "meters": 12.941538352648282
+      },
+      {
+        "afterLink": 75,
+        "beforeLink": 76,
+        "meters": 14.385262884082877
+      },
+      {
+        "afterLink": 76,
+        "beforeLink": 77,
+        "meters": 1.0165219867150146
+      },
+      {
+        "afterLink": 77,
+        "beforeLink": 78,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 78,
+        "beforeLink": 79,
+        "meters": 1.655117766328376
+      },
+      {
+        "afterLink": 79,
+        "beforeLink": 80,
+        "meters": 8.473421636371675
+      },
+      {
+        "afterLink": 80,
+        "beforeLink": 81,
+        "meters": 4.0354186441547055
+      },
+      {
+        "afterLink": 81,
+        "beforeLink": 82,
+        "meters": 0.34878929525306385
+      },
+      {
+        "afterLink": 82,
+        "beforeLink": 83,
+        "meters": 1.2038279734478814
+      },
+      {
+        "afterLink": 83,
+        "beforeLink": 84,
+        "meters": 1.1077010454479999
+      },
+      {
+        "afterLink": 84,
+        "beforeLink": 85,
+        "meters": 1.4140087290663996
+      },
+      {
+        "afterLink": 85,
+        "beforeLink": 86,
+        "meters": 0.6000434428074825
+      },
+      {
+        "afterLink": 86,
+        "beforeLink": 87,
+        "meters": 0.4918624823722939
+      },
+      {
+        "afterLink": 87,
+        "beforeLink": 88,
+        "meters": 0.3382989830840375
+      },
+      {
+        "afterLink": 88,
+        "beforeLink": 89,
+        "meters": 3.658059676461933
+      },
+      {
+        "afterLink": 89,
+        "beforeLink": 90,
+        "meters": 2.85181707161351
+      },
+      {
+        "afterLink": 90,
+        "beforeLink": 91,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 91,
+        "beforeLink": 92,
+        "meters": 3.241208260841702
+      },
+      {
+        "afterLink": 92,
+        "beforeLink": 93,
+        "meters": 2.208852707111449
+      },
+      {
+        "afterLink": 93,
+        "beforeLink": 94,
+        "meters": 3.6452147003719118
+      },
+      {
+        "afterLink": 94,
+        "beforeLink": 95,
+        "meters": 0.8997330919914578
+      },
+      {
+        "afterLink": 95,
+        "beforeLink": 96,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 96,
+        "beforeLink": 97,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 97,
+        "beforeLink": 98,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 98,
+        "beforeLink": 99,
+        "meters": 0.0
+      },
+      {
+        "afterLink": 99,
+        "beforeLink": 100,
+        "meters": 6.77860160503246
+      },
+      {
+        "afterLink": 100,
+        "beforeLink": 101,
+        "meters": 22.99193668424169
+      },
+      {
+        "afterLink": 101,
+        "beforeLink": 102,
+        "meters": 6.492668513711532
+      },
+      {
+        "afterLink": 102,
+        "beforeLink": 103,
+        "meters": 5.070483594344004
+      },
+      {
+        "afterLink": 103,
+        "beforeLink": 104,
+        "meters": 10.118328801927555
+      },
+      {
+        "afterLink": 104,
+        "beforeLink": 105,
+        "meters": 0.2232058626258425
+      }
+    ],
+    "maxFullRouteJoinGapMeters": 38.717806305570726,
+    "limitations": [
+      "경로는 버스 차로가 아닌 공개 도로 링크 좌표입니다. 차로 폭·차로수·교통신호·높이·운행시간 정보가 포함되어 있지 않습니다.",
+      "정류장 위치 원자료는 2025-04-24, 경로 원자료는 2026-11-02입니다. 현재 운행 안내나 실시간 정보로 사용할 수 없습니다.",
+      "공개 도로 링크 사이 최대 약 3m의 간격은 두 실제 끝점을 직선으로 연결했습니다. 구간 시작과 끝은 같은 선분 위에서 잘랐습니다.",
+      "정류장 거리값은 실제 정류장 위치를 공개 도로 중심선에 투영한 누적 거리이며, 실제 정류장 좌표도 별도로 보존합니다.",
+      "정류장 목록은 공식 위치 자료에서 선택한 4개 정류장입니다. 실시간 노선별 경유목록 API를 취득한 것은 아닙니다."
+    ]
+  },
+  "geography": {
+    "title": "Daejeon route 108 corridor geography",
+    "bbox": [
+      127.3425,
+      36.357,
+      127.365,
+      36.3675
+    ],
+    "crs": "EPSG:4326",
+    "coordinateOrder": "longitude,latitude",
+    "retrievedAt": "2026-12-01T15:00:38.423766+00:00",
+    "osmDataTimestamp": "2026-12-01T14:59:06Z",
+    "source": "OpenStreetMap via public Overpass API",
+    "sourceUrl": "https://www.openstreetmap.org/copyright",
+    "endpoint": "https://overpass-api.de/api/interpreter",
+    "license": "ODbL-1.0",
+    "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "attribution": "© OpenStreetMap contributors",
+    "limitations": [
+      "Crowdsourced map, coverage/completeness varies; not a survey.",
+      "Footprints and road centrelines use source geometry. Facades/textures are not provided.",
+      "Only explicit height tags are treated as source height. Level-derived and generic heights are marked estimated.",
+      "Road widths without explicit width are estimated from lanes or road class.",
+      "This source does not provide terrain elevation."
+    ],
+    "featureCounts": {
+      "area": 223,
+      "crossing": 154,
+      "stop": 35,
+      "tree": 3,
+      "road": 1439,
+      "waterway": 3,
+      "building": 461
+    },
+    "buildingHeightCounts": {
+      "osm-levels-times-3.1m": 112,
+      "generic-building-type-estimate": 348,
+      "osm-height": 1
+    },
+    "warnings": [],
+    "queryBbox": [
+      127.3425,
+      36.357,
+      127.365,
+      36.3725
+    ],
+    "geometryProcessing": "Shapely intersection with rectangular bounds approx170–210m beyond selected108 route envelope. Source coordinate footprints preserved inside boundary; polygons/lines trimmed at outer boundary.",
+    "sourceInvalidGeometryRepaired": [],
+    "boundaryTouchOnlyFeaturesDiscarded": []
+  }
+}

@@ -1,0 +1,401 @@
+{
+  "backupDate": "2026-12-02",
+  "sourceCommit": "54fd715eb904decafb556824d58d0b873006eb6f",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 120,
+      "sha256": "520cb16ff193444767e01f8a156c97ba4bac2b902a769e8cd10e68b0e099d58d"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2837,
+      "sha256": "081660900c36e5751f635b481e4e624d133bb4f6752ffdc6fd10a4fc0d088311"
+    },
+    {
+      "path": "index.html",
+      "bytes": 4119948,
+      "sha256": "8d5c1093edbc47cbec9b46d60f3086440d31c9c2a6bb2e755b6edd83c3307b05"
+    },
+    {
+      "path": "outputs/108번-사용안내.txt",
+      "bytes": 10673,
+      "sha256": "995ea1b5def670bb0939f9209c9d581fde4b488dec96d3456ced0090bdce2412"
+    },
+    {
+      "path": "outputs/bus108-PS1-source.zip",
+      "bytes": 2206436,
+      "sha256": "e6db82778afb0de9cce9c0f111af7972a5e1988153ba837ffdcf9f136daed231"
+    },
+    {
+      "path": "outputs/bus108-PS1.html",
+      "bytes": 4119948,
+      "sha256": "8d5c1093edbc47cbec9b46d60f3086440d31c9c2a6bb2e755b6edd83c3307b05"
+    },
+    {
+      "path": "work/build-bus108.cjs",
+      "bytes": 8901,
+      "sha256": "542b7787e310495ea21411716a88703f6a61a413ff012a60c0cefe45bb6b9f0b"
+    },
+    {
+      "path": "work/bus108/README.txt",
+      "bytes": 10673,
+      "sha256": "995ea1b5def670bb0939f9209c9d581fde4b488dec96d3456ced0090bdce2412"
+    },
+    {
+      "path": "work/bus108/dist/announcements.js",
+      "bytes": 19762,
+      "sha256": "be73b1f65645b9843fdfd790aab50aec47a5a6be25ecee5f5190c5a00133fcde"
+    },
+    {
+      "path": "work/bus108/dist/audio/README.txt",
+      "bytes": 1343,
+      "sha256": "dd6d8ca2cd41eacf66aaef208ec7622970389b9fbd6b3523406152a6c3383282"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/ad-bookshop.mp3",
+      "bytes": 170570,
+      "sha256": "096f470d607afa6e58f11f4645b672204800df0458c2d55bed6b61e0ab142951"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/ad-twoway.mp3",
+      "bytes": 137551,
+      "sha256": "4e0fa56d95b130e9e701830a0b21c4b8e924463951a65a82a25acd143d77c901"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/notice-safe-ride.mp3",
+      "bytes": 156359,
+      "sha256": "514ebfccc87b956f8d0f28a4248f87d93e1453ef3cd6d75e235818977133090c"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/pa-geo-stop-0.mp3",
+      "bytes": 148836,
+      "sha256": "27b6d7cde168c10a40aa5d0c99884adec7167c9672a66023d3dc148267967efd"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/pa-geo-stop-1.mp3",
+      "bytes": 153434,
+      "sha256": "a3cd6a0bb9ad33eeb41034c29380bd356c717aacf8dc5a7ac5d207e11522b15e"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/pa-geo-stop-2.mp3",
+      "bytes": 160957,
+      "sha256": "fa87196741c3bd6cd72abbbb44edb24e4e029d6869e766a3ed8ce0fbf03002ad"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/pa-geo-stop-3.mp3",
+      "bytes": 164718,
+      "sha256": "7a55eec1d9fffb1591888aea411408224669b22fa0a53a6467687b77c62c4de5"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/provenance.json",
+      "bytes": 59447,
+      "sha256": "4857371f536ab9c2dc0e7b2619f32f0e4636d606fb875dc8c686b8ba33b3af40"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/sfx-announcement.mp3",
+      "bytes": 19269,
+      "sha256": "a10d9e95769edec859bd7ac7edc81b84be8879f29929947b0fd133b59840cfe7"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/sfx-bell.mp3",
+      "bytes": 19687,
+      "sha256": "647e616e96d435deab0000ac798fe0cd598280871cc5c5feaf929bc31bba4e05"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/sfx-breath.mp3",
+      "bytes": 24284,
+      "sha256": "d134792ebb165d74201f911ca2b2b5c14b478f8d1ef62a25f77e3972695f9312"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/sfx-card.mp3",
+      "bytes": 10492,
+      "sha256": "3532a2456ee334e7eac7b73690cc9b1616d484fc7a8b15d73251c500a6951f0b"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/sfx-cloud.mp3",
+      "bytes": 15089,
+      "sha256": "44439b14f193ca280202b358d133c2b1d5d086efeac7552765a127ec6ea7b1d3"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/sfx-doorClose.mp3",
+      "bytes": 29718,
+      "sha256": "e637aff4ccf0ca28ae3afd79204debcdbbec52d78a3cf3d14ec46e325530cd6a"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/sfx-doorOpen.mp3",
+      "bytes": 29718,
+      "sha256": "d84d402459dfe6003fda7337bad77b6a7a52f8808ff5f2aa6a930316067724fa"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/sfx-engineIdle.mp3",
+      "bytes": 159285,
+      "sha256": "2dfe9a5fdfbd1ade3dde97e2be6d951e154555a3c9bf6a791e21e0eebe2c3ac8"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/sfx-engineRunning.mp3",
+      "bytes": 159285,
+      "sha256": "1cbe530c830a93adb728a7fa403a7b1bb62853f1010de21ee03fce8e57dadc0d"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/sfx-meow.mp3",
+      "bytes": 18433,
+      "sha256": "1e02bba414b039d370ebd291723d55be8279cdf642f339ba54b09c39ff99c7d7"
+    },
+    {
+      "path": "work/bus108/dist/audio/generated/sfx-tap.mp3",
+      "bytes": 15925,
+      "sha256": "a2e3fbd10061ee00d69a1acc499ce2441d9e53f0ce3d4c80793d75c7af87c957"
+    },
+    {
+      "path": "work/bus108/dist/audio/production-plan.json",
+      "bytes": 28186,
+      "sha256": "039e79cb2e04a030a45fd02445390ee63d52348a1ac9ed1b6357049997bf3a67"
+    },
+    {
+      "path": "work/bus108/dist/audio-manifest.js",
+      "bytes": 11161,
+      "sha256": "da83ecc818ddcf1aae016648315eb90fc9feb0665d9413051e6fd8d16e846f85"
+    },
+    {
+      "path": "work/bus108/dist/boarding-passengers.js",
+      "bytes": 20600,
+      "sha256": "8747e61fe22faed088274559ff9a0507e20413855708ba6ef604516084429f00"
+    },
+    {
+      "path": "work/bus108/dist/bus.js",
+      "bytes": 21990,
+      "sha256": "e04a4580fa523ca3bb26f6a6e1a3fc140f7186d38f7cacc7f2653d298c0c0871"
+    },
+    {
+      "path": "work/bus108/dist/cabin-passengers.js",
+      "bytes": 6264,
+      "sha256": "b5c446849882a514faa4761b5b74e7f9ffd2f80cb95dead5b8e4f3152ddddb1c"
+    },
+    {
+      "path": "work/bus108/dist/cabin-sounds.js",
+      "bytes": 4290,
+      "sha256": "ef17d929418dbdbcb895050b70703dca0555cdbf6e353f5889468ffa865e9030"
+    },
+    {
+      "path": "work/bus108/dist/data/README.txt",
+      "bytes": 509,
+      "sha256": "ba9748f227404dd7e9e0ae03e4f32062752d121e64b1bff54b0bf25af3cda254"
+    },
+    {
+      "path": "work/bus108/dist/data/geographic-data.json",
+      "bytes": 1042818,
+      "sha256": "ec0e50b78de03e947152f6169d646109a690d29736207490e4df5cc1714eed57"
+    },
+    {
+      "path": "work/bus108/dist/data/source-provenance.json",
+      "bytes": 15363,
+      "sha256": "d467e2000b3e5cb75cf05b9cdecc05f94399288de0162cf5e4591ac1ecc2814c"
+    },
+    {
+      "path": "work/bus108/dist/events.css",
+      "bytes": 2819,
+      "sha256": "43cba36ca107c775e59b20bc102d8798c969567706cd548c76cec88067bd7f1d"
+    },
+    {
+      "path": "work/bus108/dist/events.js",
+      "bytes": 9967,
+      "sha256": "53ce11c408f5fa02d9ee918da523f084c4161202dcd29dcd12ffb9b3c1a0787f"
+    },
+    {
+      "path": "work/bus108/dist/generated-sounds.js",
+      "bytes": 13928,
+      "sha256": "f04739a8534cc8b9fab62d995dcf952836d0fb3a3e1d6871f5512aa624cf79ec"
+    },
+    {
+      "path": "work/bus108/dist/geographic-data.js",
+      "bytes": 1042937,
+      "sha256": "b33ca08f245f416f2eb4be98dea7974c9ff384cfbfab63d6e0a58dadbdb590c5"
+    },
+    {
+      "path": "work/bus108/dist/index.html",
+      "bytes": 5865,
+      "sha256": "37af20ca07196bd41a308aed56e87220782a0272615b3cda1b336f3ccefb653e"
+    },
+    {
+      "path": "work/bus108/dist/main.js",
+      "bytes": 46379,
+      "sha256": "5ce6ab0ade0b14831d90c46571877137f4c00348f8b617829593fc4dbe2b1f33"
+    },
+    {
+      "path": "work/bus108/dist/people-model.js",
+      "bytes": 7793,
+      "sha256": "d6b7f029814cfb9c657a15b68ab496cab7ea7178b42103fd712118806f8ff0b6"
+    },
+    {
+      "path": "work/bus108/dist/roadworks.js",
+      "bytes": 16410,
+      "sha256": "fa1cef35f74a6fcb67e4067dfdf4ad942e821b50135240347f6c89c835462530"
+    },
+    {
+      "path": "work/bus108/dist/route-panel.js",
+      "bytes": 3548,
+      "sha256": "6ad08728e3a85e01cccbd3e3096a5d994908460721632f7c87d7542433ac7c48"
+    },
+    {
+      "path": "work/bus108/dist/route-ride.js",
+      "bytes": 5062,
+      "sha256": "84629bf8f17b84444e74e8e22fe727160678fec2eadc8bc6c1c58011ffc874da"
+    },
+    {
+      "path": "work/bus108/dist/street-pedestrians.js",
+      "bytes": 15187,
+      "sha256": "88c63ace7b43d1d84b17dd5f7a71a48f9c177d3d35b99d4ae139c901413ec50e"
+    },
+    {
+      "path": "work/bus108/dist/style.css",
+      "bytes": 11468,
+      "sha256": "12bece3f80c0b2302535317c18bf99d4127973456861625a906a52d49d36f147"
+    },
+    {
+      "path": "work/bus108/dist/urban-frontage.js",
+      "bytes": 17078,
+      "sha256": "260e3f7ee909cf29dbefa54256533bdcda28b8516b79b0f4c8456952a23236e0"
+    },
+    {
+      "path": "work/bus108/dist/urban-traffic.js",
+      "bytes": 27934,
+      "sha256": "0065f5a92e9f8b21aa4d151de300aaa236946982fba879d729eff663789ae13c"
+    },
+    {
+      "path": "work/bus108/dist/vader.js",
+      "bytes": 10406,
+      "sha256": "ffc22e70c952b7f3a4db7f7ea4f65277ceb7365f4e260cd3d02ea67cbe706274"
+    },
+    {
+      "path": "work/bus108/dist/vendor/THREE-LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "7dddf7c5b8fd10ee654db8857d75d104b5557889aa5a91fc4ca545ea7c07062f"
+    },
+    {
+      "path": "work/bus108/dist/vendor/three-r128.min.js",
+      "bytes": 603445,
+      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+    },
+    {
+      "path": "work/bus108/dist/world-geographic.js",
+      "bytes": 55392,
+      "sha256": "8734209c99d7f56c4a769d7469121803272e69fb30c2936a72e309bcfbe1eb52"
+    },
+    {
+      "path": "work/bus108/dist/world.js",
+      "bytes": 17264,
+      "sha256": "8dd6e94eb719df283878c687775d1ae807fae8ea359f79715b22576f0391586f"
+    },
+    {
+      "path": "work/bus108-audio-asset-tests.cjs",
+      "bytes": 2541,
+      "sha256": "78861e0191bc67d7d36872dbb1b703f15dc36db27237403ffd1395eab0912a9c"
+    },
+    {
+      "path": "work/bus108-audio-tests.cjs",
+      "bytes": 14254,
+      "sha256": "7becb823cfd83bbc865d2196e15c22dcfb191792ff5112668dd131c9201be642"
+    },
+    {
+      "path": "work/bus108-boarding-passengers-tests.cjs",
+      "bytes": 10241,
+      "sha256": "2c6d9146b35688d4ae2b663e1bbaac9e829cc54fdd500497b965f666bc670c4a"
+    },
+    {
+      "path": "work/bus108-cabin-sound-tests.cjs",
+      "bytes": 3524,
+      "sha256": "061b3863dcd5c81c40289d887e5266a1bcf42273d0a133641b17b622f088cc7f"
+    },
+    {
+      "path": "work/bus108-eleven-assets-tests.cjs",
+      "bytes": 10550,
+      "sha256": "45f62452e0e8682f551f1c3efb6d93ea80cd3b3e31211d8c75d80c812979714e"
+    },
+    {
+      "path": "work/bus108-event-tests.cjs",
+      "bytes": 4801,
+      "sha256": "4acb719a445868910f11bc47d748c3610ce544878e5920e4fbc653f0902c3bbe"
+    },
+    {
+      "path": "work/bus108-generated-sounds-tests.cjs",
+      "bytes": 24511,
+      "sha256": "70f34bbfdcf134293bf4e7a0a9cb4325350878e2015e0521be292c2fb48524b6"
+    },
+    {
+      "path": "work/bus108-geographic-ride-tests.cjs",
+      "bytes": 13350,
+      "sha256": "5565f5b06bb0b227fed72531a5c366ddebce6bac9edff97693d0eef59a4eb3ae"
+    },
+    {
+      "path": "work/bus108-geographic-world-tests.cjs",
+      "bytes": 5969,
+      "sha256": "0fc538979e1b627ac2a79e33749a0ccb3038f8b0de1c4b397ff1328f00d50bf5"
+    },
+    {
+      "path": "work/bus108-integration-tests.cjs",
+      "bytes": 6620,
+      "sha256": "7d68aeb6af8f42c5b59ad043f6d25ac77e108345e7e00174680759fe1289e182"
+    },
+    {
+      "path": "work/bus108-people-integration-tests.cjs",
+      "bytes": 21406,
+      "sha256": "66db59fc6db8fbaabd12a020be9d2635f7ef0c117581d7e0ba68293c975a2bcd"
+    },
+    {
+      "path": "work/bus108-people-tests.cjs",
+      "bytes": 6377,
+      "sha256": "57eab7fd1506b38311b313d1b1370fcdee6720a413591fd425f454e9facf2d29"
+    },
+    {
+      "path": "work/bus108-road-scene-tests.cjs",
+      "bytes": 6859,
+      "sha256": "028a13df50955a5bce4bd019500799e1c037a19b6bda1f60db62181efb8731ed"
+    },
+    {
+      "path": "work/bus108-roadworks-tests.cjs",
+      "bytes": 6535,
+      "sha256": "af369be7aa37ec04165daa2af16b32a14dece5dce15f17073064f102405af98e"
+    },
+    {
+      "path": "work/bus108-street-pedestrians-tests.cjs",
+      "bytes": 8184,
+      "sha256": "c426765891a660393db11594dfad6fc82ce90808946a735e6b4a3ec937914717"
+    },
+    {
+      "path": "work/bus108-traffic-visibility-tests.cjs",
+      "bytes": 5932,
+      "sha256": "4bfa99f1c865e398dc2eb769956e09f7886f5b6daf3f626bd4b5e530afff2824"
+    },
+    {
+      "path": "work/bus108-urban-frontage-tests.cjs",
+      "bytes": 5069,
+      "sha256": "8c5dcd6248c3ff72541ff8300849ed1a79a1adb7150cb35809776b43e6be4d34"
+    },
+    {
+      "path": "work/bus108-urban-integration-tests.cjs",
+      "bytes": 5425,
+      "sha256": "09c683bbc91399ae9f590751c146232bf884f4cd239fe3ac0c35f6f7f417cf97"
+    },
+    {
+      "path": "work/bus108-urban-traffic-tests.cjs",
+      "bytes": 6793,
+      "sha256": "33721bd157094b5e10ec1fd0b747289ab180a7f7428f7f828cecf37dc0352b28"
+    },
+    {
+      "path": "work/bus108-vader-tests.cjs",
+      "bytes": 8530,
+      "sha256": "08376d374e0d807a3ed2c520a1753191bc2bd157af559ebc605a21ff91941b99"
+    },
+    {
+      "path": "work/realcity-data/route/route108-selected.json",
+      "bytes": 5173,
+      "sha256": "4c072c23109b10e84d222a9fbd983b9a4fd8bd0937e14a110a16eb6ad11900de"
+    }
+  ],
+  "fileCount": 78,
+  "totalBytes": 15401486,
+  "repository": "minsigi0323/Daejeon-Miniature",
+  "previousRepositoryCommit": "8a9ae30a7c24bfcf115e086e176f3b2d0d15d74f",
+  "standaloneEntrypoint": "index.html"
+}

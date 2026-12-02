@@ -1,49 +1,50 @@
-# 대전 미니어처 · Daejeon Miniature
+# 대전 버스 108 · 느린 대전
 
-대전의 평범한 하루를 날아다니며 구경하는 3D 웹 미니어처입니다.
-버스가 달리고, 사람들이 걷고, 버튼 하나로 땅 밑 지하철 1호선이 보입니다.
-그런데 도시에 딱 한 곳, 이상하게 빛나는 곳이 있어요.
+대전 108번 버스의 실제 경로 일부를 따라 천천히 머무는 PS1 스타일 웹 시제품입니다. 기존 대전 미니어처 프로젝트를 현재 버스로 업데이트했으며, 이전 미니어처 버전은 이 저장소의 Git 커밋 이력에서 확인할 수 있습니다.
 
-A 3D web miniature of an ordinary day in Daejeon, Korea.
-Buses roll, people walk, and one button reveals Line 1 trains running underground.
-But somewhere in the city, one spot is glowing strangely.
+2026년 12월 2일 현재 버전을 보존했습니다. 개발은 이 상태에서 잠시 멈춥니다.
 
-## 기능 · Features
+## 실행
 
-- 둔산, 원도심, 유성, 노은, 대덕연구단지, 전민동, 신탄진 등 동네와 갑천·유등천·대전천, 둘러싼 산
-- 대전역, 시청, 정부청사, 엑스포 한빛탑, 월드컵경기장
-- 걷는 사람, 버스(간선·지선·급행), 승용차
-- 지하철 1호선 22개 역(반석~판암)과 운행하는 열차
-- 낮/밤 전환, 버스 따라가기, 미니맵, 장소 바로가기
-- 한국어 / English
+저장소의 `index.html`을 내려받아 브라우저로 열고 **소리와 함께 타기**를 누릅니다. 3D 엔진과 음원 18개를 포함한 단일 HTML입니다. 같은 실행 파일이 `outputs/bus108-PS1.html`에도 있습니다.
 
-## 실행 · Run
+편집 가능한 소스는 `work/bus108/dist/`에 있습니다. 저장소 루트에서 다음 명령을 실행한 뒤 `http://localhost:8080`으로 접속합니다.
 
-설치할 것이 없습니다. `index.html`을 브라우저로 열면 됩니다.
-No build step. Open `index.html` in a browser.
+```sh
+python3 -m http.server 8080 --directory work/bus108/dist
+```
 
-3D 엔진은 [three.js](https://threejs.org/) r128을 CDN에서 불러옵니다.
-Uses three.js r128 from a CDN.
+## 현재 구현
 
-## 조작 · Controls
+- 월평역–유림공원–다솔아파트–충남대산학연 약 2.08km의 실제 도로·건물 배치
+- 좌석 선택, 둘러보기, 정류장 산책, 자동차·다른 버스·도로 공사·보행자·차내 승객
+- 고양이·행운의 편지·구름·다스베이더 같은 작은 이벤트와 알림
+- ElevenLabs로 제작한 정류장·광고·안전 방송 7개와 효과음 11개
+- 앞문 승차·중문 하차 시 교통카드 태그 동작, 소리와 단말기 표시등
 
-| 동작 | Action | 입력 · Input |
-|---|---|---|
-| 이동 | Move | 드래그 · Drag / WASD |
-| 회전 | Rotate | 우클릭 드래그 · Right-drag |
-| 확대 | Zoom | 휠 · Scroll |
-| 휴대폰 | Phone | 한 손가락 이동, 두 손가락 회전/확대 · One finger moves, two fingers rotate/zoom |
+음원은 실제 대전 버스 녹음이 아닌 새로 만든 재현 음원입니다. 건물 외벽과 높이는 일부 단순화·추정했습니다. 실시간 운행 정보, 이용자 간 채팅, 1인칭·3인칭 전환은 후속 작업으로 남아 있습니다.
 
-## 가게 정보 수정 · Edit shop info
+## 빌드와 검증
 
-`index.html` 안의 `SHOP` 객체만 고치면 됩니다 (이름, 주소, 영업시간, 인스타그램 아이디).
-Edit the `SHOP` object in `index.html`.
+Node.js와 Python 3이 있는 환경에서 저장소 루트 기준:
 
-## 참고 · Note
+```sh
+node work/build-bus108.cjs
+cp outputs/bus108-PS1.html index.html
+node work/bus108-audio-tests.cjs
+node work/bus108-generated-sounds-tests.cjs
+node work/bus108-boarding-passengers-tests.cjs
+node work/bus108-people-integration-tests.cjs
+```
 
-실제 대전을 단순화한 미니어처입니다. 위치와 축척은 정확하지 않습니다.
-A simplified miniature. Positions and scale are approximate.
+빌더는 실행 HTML·소스 ZIP·사용 안내를 `outputs/`에 만듭니다. `bus108-eleven-assets-tests.cjs`의 원본 생성물 대조에는 별도 보관된 raw MP3·생성 영수증이 필요합니다. `bus108-urban-frontage-tests.cjs`의 공간 검증에는 Python Shapely가 필요합니다.
 
----
+## 파일과 출처
 
-만든 사람: 투웨이버거 전민점 사장 · Made by the owner of TWOWAY BURGER Jeonmin
+- 상세 안내: `work/bus108/README.txt`
+- 공공데이터 출처: `work/bus108/dist/data/`
+- 음원 생성 ID·해시·음량 검증: `work/bus108/dist/audio/generated/provenance.json`
+- Three.js 라이선스: `work/bus108/dist/vendor/`
+- 보존 파일 목록·해시: `BACKUP-MANIFEST.json`
+
+최종 음원과 정제된 출처·검증 기록을 함께 보관합니다. API 키, 로그인 정보, 임시 MCP 응답, 서명된 다운로드 주소는 포함하지 않습니다.

@@ -1,0 +1,16 @@
+#event-notices{position:fixed;left:24px;top:140px;z-index:35;width:min(340px,calc(100vw - 48px));pointer-events:none;color:#ece9d8;font-family:inherit}
+.bus-notice{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:12px;padding:16px 34px 15px 15px;border:1px solid rgba(224,231,205,.48);border-radius:5px;background:rgba(23,42,39,.96);box-shadow:3px 3px 0 rgba(7,18,16,.35),inset 0 1px rgba(255,255,255,.08);transform:translate3d(calc(-100% - 32px),0,0);opacity:0;transition:transform .48s cubic-bezier(.22,.78,.2,1),opacity .3s;pointer-events:none;visibility:hidden;transition-property:transform,opacity,visibility;transition-duration:.48s,.3s,0s;transition-delay:0s,0s,.48s}
+.bus-notice.is-visible{transform:translate3d(0,0,0);opacity:1;pointer-events:auto;visibility:visible;transition-delay:0s,0s,0s}
+.bus-notice-icon{display:grid;place-items:center;width:39px;height:42px;background:#d3d7a5;border:1px solid #e7e7c8;color:#263f35;box-shadow:inset 2px 2px rgba(255,255,255,.16)}
+.bus-notice-icon svg{display:block;width:28px;height:28px;shape-rendering:geometricPrecision}
+.bus-notice-content{min-width:0}
+.bus-notice-kicker{display:block;margin:0 0 6px;color:#bbc6b0;font-size:11px;line-height:1.3;letter-spacing:.05em}
+.bus-notice-title{margin:0 0 5px;font-size:15px;line-height:1.4;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.bus-notice-body{margin:0;color:#c8d0c0;font-size:13px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.bus-notice-action{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin:11px 0 0;padding:6px 12px;border:1px solid #9da98d;border-radius:2px;background:#d5dab9;color:#263a2c;font-family:inherit;font-size:13px;font-weight:700;line-height:1.4;cursor:pointer;box-shadow:inset 1px 1px rgba(255,255,255,.35),1px 1px #0f211a}
+.bus-notice-action:hover{background:#e2e7c9}
+.bus-notice-close{position:absolute;right:5px;top:5px;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;background:transparent;color:#c3ccbb;font-family:inherit;font-size:22px;font-weight:400;line-height:1;cursor:pointer}
+.bus-notice-close:hover{color:#fff;background:rgba(255,255,255,.08)}
+.bus-notice-action:focus-visible,.bus-notice-close:focus-visible{outline:2px solid #f2d698;outline-offset:3px}
+@media(max-width:700px){#event-notices{left:12px;right:12px;top:126px;width:auto;max-width:340px}.bus-notice{padding:14px 32px 14px 13px;grid-template-columns:34px minmax(0,1fr);gap:10px}.bus-notice-icon{width:34px;height:38px}.bus-notice-icon svg{width:25px;height:25px}.bus-notice-title{font-size:14px}.bus-notice-body{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.bus-notice{transform:none;transition:opacity .1s,visibility 0s .1s}.bus-notice.is-visible{transition-delay:0s}}
